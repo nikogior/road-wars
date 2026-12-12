@@ -18,7 +18,7 @@ const ordinal = n => lang === 'el' ? n + 'ος' : n + (['th', 'st', 'nd', 'rd'][
 const cat = c => CATS[c] || CATS.sight;
 const brg = (a, b) => { const r = Math.PI / 180, y = Math.sin((b[0] - a[0]) * r) * Math.cos(b[1] * r), x = Math.cos(a[1] * r) * Math.sin(b[1] * r) - Math.sin(a[1] * r) * Math.cos(b[1] * r) * Math.cos((b[0] - a[0]) * r); return (Math.atan2(y, x) / r + 360) % 360; };
 const angLerp = (a, b, k) => a + ((((b - a) % 360) + 540) % 360 - 180) * k;
-document.head.insertAdjacentHTML('beforeend', `<style>.flatcar.me::before{content:'';position:absolute;left:50%;top:50%;width:76px;height:76px;margin:-38px;border-radius:50%;background:rgba(42,140,255,.28);animation:ping 1.8s ease-out infinite}@keyframes ping{from{transform:scale(.4);opacity:1}to{transform:scale(1.3);opacity:0}}body.racing #top,body.racing #fab,body.racing #sheet,body.racing #tabs,body.racing #card,body.racing #drive{display:none!important}</style>`);
+document.head.insertAdjacentHTML('beforeend', `<style>body.onb .hl,body.onb .flatcar,body.onb .ctag{visibility:hidden}.flatcar.me::before{content:'';position:absolute;left:50%;top:50%;width:76px;height:76px;margin:-38px;border-radius:50%;background:rgba(42,140,255,.28);animation:ping 1.8s ease-out infinite}@keyframes ping{from{transform:scale(.4);opacity:1}to{transform:scale(1.3);opacity:0}}body.racing #top,body.racing #fab,body.racing #sheet,body.racing #tabs,body.racing #card,body.racing #drive{display:none!important}</style>`);
 
 function toast(text, c, actions, ms = 4600) {
   const el = document.createElement('div'); el.className = 'toast'; el.style.setProperty('--c', c || '#ffc84a');
@@ -727,7 +727,7 @@ let obCol = P.cc, obTown = 'nicosia', orbit = false;
 function orbitLoop() { if (!orbit) return; map.setBearing(map.getBearing() + .04); requestAnimationFrame(orbitLoop); }
 function openOnboard() {
   $('#onboard').hidden = false; $('#obName').value = P.n; obCol = P.cc; applyStatic(); Snd.sfx('open');
-  if (!P.n) { orbit = true; if (innerWidth < 900) map.easeTo({ padding: { top: 70, bottom: Math.round(innerHeight * .56), left: 0, right: 0 }, zoom: 7.9, duration: 0 }); requestAnimationFrame(orbitLoop); }
+  if (!P.n) { orbit = true; document.body.classList.add('onb'); const bt = ($('#onboard .box') || $('#onboard')).getBoundingClientRect().top; if (innerWidth < 900 && bt > 150) map.easeTo({ padding: { top: 64, bottom: Math.round(innerHeight - bt + 6), left: 0, right: 0 }, zoom: bt < 300 ? 7.35 : 7.9, duration: 0 }); requestAnimationFrame(orbitLoop); }
   const renderOb = () => {
     document.querySelectorAll('#obLang button').forEach(b => b.classList.toggle('sel', b.dataset.l === lang));
     $('#obSw').innerHTML = COLORS.map(c => `<button data-c="${c}" class="${c === obCol ? 'sel' : ''}" style="background:${c}" aria-label="${c}"></button>`).join('');
@@ -740,7 +740,7 @@ function openOnboard() {
   $('#obTown').onclick = e => { const b = e.target.closest('button'); if (b) { obTown = b.dataset.t; Snd.sfx('click'); renderOb(); const tw = placesById.get(obTown); map.easeTo({ center: [tw.lng, tw.lat], zoom: innerWidth < 900 ? 9 : 9.5, duration: 1200 }); } };
   $('#obGo').onclick = async () => {
     const first = !P.n; P.n = str($('#obName').value, 16); P.cc = obCol; if (first) { const tw = placesById.get(obTown); P.lat = tw.lat; P.lng = tw.lng; P.stamps = {}; }
-    saveP(); $('#onboard').hidden = true; orbit = false; Snd.init(); Snd.resume(); hud(); drawMe(); meMk.setLngLat([P.lng, P.lat]); presence(); pushBoard(); updateAmbient();
+    saveP(); $('#onboard').hidden = true; orbit = false; document.body.classList.remove('onb'); Snd.init(); Snd.resume(); hud(); drawMe(); meMk.setLngLat([P.lng, P.lat]); presence(); pushBoard(); updateAmbient();
     if (first) { Snd.sfx('start'); map.flyTo({ center: [P.lng, P.lat], zoom: 13.8, pitch: 62, bearing: -20, duration: 4200, essential: true, curve: 1.6, padding: { top: 0, bottom: 0, left: 0, right: 0 } }); loadAround(P.lat, P.lng); setTimeout(() => toast(t('welcome', { n: P.n }), P.cc, null, 6000), 3000); }
     renderSheet(); if (pendingRoom || net.room) openRoom();
   };
