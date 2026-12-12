@@ -18,7 +18,7 @@ permissions:
 
 concurrency:
   group: places
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   refresh:
@@ -38,6 +38,7 @@ jobs:
           git add data/osm
           if git diff --cached --quiet; then echo "No changes"; exit 0; fi
           git commit -m "chore: refresh Cyprus places from OpenStreetMap"
+          git pull --rebase origin main
           git push
       - name: Republish the site
         # pushes made with GITHUB_TOKEN don't start a Pages build on their own
