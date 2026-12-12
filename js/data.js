@@ -4,32 +4,32 @@
 export const CYPRUS = { s: 34.45, w: 32.15, n: 35.75, e: 34.65 };
 
 export const REGIONS = [
-  { id: 'nicosia', n: 'Nicosia', lat: 35.17, lng: 33.36 },
-  { id: 'limassol', n: 'Limassol', lat: 34.70, lng: 33.02 },
-  { id: 'larnaca', n: 'Larnaca', lat: 34.90, lng: 33.55 },
-  { id: 'paphos', n: 'Paphos', lat: 34.82, lng: 32.45 },
-  { id: 'famagusta', n: 'Famagusta & Ayia Napa', lat: 35.05, lng: 33.95 },
-  { id: 'kyrenia', n: 'Kyrenia coast', lat: 35.33, lng: 33.25 },
-  { id: 'troodos', n: 'Troodos mountains', lat: 34.94, lng: 32.86 },
-  { id: 'karpas', n: 'Karpas peninsula', lat: 35.57, lng: 34.33 },
+  { id: 'nicosia', n: 'Nicosia', el: 'Λευκωσία', lat: 35.17, lng: 33.36 },
+  { id: 'limassol', n: 'Limassol', el: 'Λεμεσός', lat: 34.70, lng: 33.02 },
+  { id: 'larnaca', n: 'Larnaca', el: 'Λάρνακα', lat: 34.90, lng: 33.55 },
+  { id: 'paphos', n: 'Paphos', el: 'Πάφος', lat: 34.82, lng: 32.45 },
+  { id: 'famagusta', n: 'Famagusta & Ayia Napa', el: 'Αμμόχωστος & Αγία Νάπα', lat: 35.05, lng: 33.95 },
+  { id: 'kyrenia', n: 'Kyrenia coast', el: 'Ακτή Κερύνειας', lat: 35.33, lng: 33.25 },
+  { id: 'troodos', n: 'Troodos mountains', el: 'Βουνά Τροόδους', lat: 34.94, lng: 32.86 },
+  { id: 'karpas', n: 'Karpas peninsula', el: 'Χερσόνησος Καρπασίας', lat: 35.57, lng: 34.33 },
 ];
 
 // Categories: label, colour, small white glyph (24x24, stroke)
 export const CATS = {
-  ancient: { l: 'Ancient site', c: '#b5651d', g: '<path d="M4 9l8-5 8 5zM6 10v8M10 10v8M14 10v8M18 10v8M4 20h16"/>' },
-  castle: { l: 'Castle', c: '#7a5a3a', g: '<path d="M4 20V8h3v3h2V8h2v3h2V8h2v3h2V8h3v12zM10 20v-4h4v4"/>' },
-  faith: { l: 'Monastery & church', c: '#6d5bd0', g: '<path d="M12 2v4M10 4h4M6 20v-7a6 6 0 0 1 12 0v7zM4 20h16M10 20v-4h4v4"/>' },
-  nature: { l: 'Nature', c: '#3a8a4f', g: '<path d="M2 20l7-12 4 6 3-4 6 10z"/>' },
-  beach: { l: 'Beach', c: '#0e8bd0', g: '<path d="M4 12a8 8 0 0 1 16 0zM12 12v7M3 20q3-2 6 0t6 0 6 0"/>' },
-  village: { l: 'Village', c: '#d8553a', g: '<path d="M3 20v-7l5-4 5 4v7zM13 20v-9l4-3 4 3v9M7 20v-3h2v3"/>' },
-  town: { l: 'Town', c: '#c0392b', g: '<path d="M3 20V9h6v11M9 20V4h7v16M16 20v-8h5v8M2 20h20"/>' },
-  museum: { l: 'Museum', c: '#8e5a9b', g: '<path d="M3 9l9-5 9 5zM5 10v7M9.5 10v7M14.5 10v7M19 10v7M3 19h18"/>' },
-  taste: { l: 'Restaurant & taverna', c: '#e67e22', g: '<path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M16 3c-2 1-3 4-3 7h3v11"/>' },
-  cafe: { l: 'Café & bakery', c: '#8d5524', g: '<path d="M4 9h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM16 10h2a2 2 0 0 1 0 4h-2M8 3v3M12 3v3"/>' },
-  wine: { l: 'Winery', c: '#8e1b3a', g: '<path d="M8 3h8l-1 6a3 3 0 0 1-6 0zM12 12v7M8 20h8"/>' },
-  view: { l: 'Viewpoint', c: '#16a085', g: '<path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6-10-6-10-6z"/><circle cx="12" cy="12" r="3"/>' },
-  sight: { l: 'Sight', c: '#d4a017', g: '<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.3 6L12 16.5 6.6 19.4l1.3-6L3.4 9.3l6-.7z"/>' },
-  street: { l: 'Street & market', c: '#e84393', g: '<path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2"/>' },
+  ancient: { l: 'Ancient site', el: 'Αρχαίος χώρος', c: '#b5651d', g: '<path d="M4 9l8-5 8 5zM6 10v8M10 10v8M14 10v8M18 10v8M4 20h16"/>' },
+  castle: { l: 'Castle', el: 'Κάστρο', c: '#7a5a3a', g: '<path d="M4 20V8h3v3h2V8h2v3h2V8h2v3h2V8h3v12zM10 20v-4h4v4"/>' },
+  faith: { l: 'Monastery & church', el: 'Μοναστήρι & εκκλησία', c: '#6d5bd0', g: '<path d="M12 2v4M10 4h4M6 20v-7a6 6 0 0 1 12 0v7zM4 20h16M10 20v-4h4v4"/>' },
+  nature: { l: 'Nature', el: 'Φύση', c: '#3a8a4f', g: '<path d="M2 20l7-12 4 6 3-4 6 10z"/>' },
+  beach: { l: 'Beach', el: 'Παραλία', c: '#0e8bd0', g: '<path d="M4 12a8 8 0 0 1 16 0zM12 12v7M3 20q3-2 6 0t6 0 6 0"/>' },
+  village: { l: 'Village', el: 'Χωριό', c: '#d8553a', g: '<path d="M3 20v-7l5-4 5 4v7zM13 20v-9l4-3 4 3v9M7 20v-3h2v3"/>' },
+  town: { l: 'Town', el: 'Πόλη', c: '#c0392b', g: '<path d="M3 20V9h6v11M9 20V4h7v16M16 20v-8h5v8M2 20h20"/>' },
+  museum: { l: 'Museum', el: 'Μουσείο', c: '#8e5a9b', g: '<path d="M3 9l9-5 9 5zM5 10v7M9.5 10v7M14.5 10v7M19 10v7M3 19h18"/>' },
+  taste: { l: 'Restaurant & taverna', el: 'Εστιατόριο & ταβέρνα', c: '#e67e22', g: '<path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M16 3c-2 1-3 4-3 7h3v11"/>' },
+  cafe: { l: 'Café & bakery', el: 'Καφέ & φούρνος', c: '#8d5524', g: '<path d="M4 9h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM16 10h2a2 2 0 0 1 0 4h-2M8 3v3M12 3v3"/>' },
+  wine: { l: 'Winery', el: 'Οινοποιείο', c: '#8e1b3a', g: '<path d="M8 3h8l-1 6a3 3 0 0 1-6 0zM12 12v7M8 20h8"/>' },
+  view: { l: 'Viewpoint', el: 'Σημείο θέας', c: '#16a085', g: '<path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6-10-6-10-6z"/><circle cx="12" cy="12" r="3"/>' },
+  sight: { l: 'Sight', el: 'Αξιοθέατο', c: '#d4a017', g: '<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.3 6L12 16.5 6.6 19.4l1.3-6L3.4 9.3l6-.7z"/>' },
+  street: { l: 'Street & market', el: 'Δρόμος & αγορά', c: '#e84393', g: '<path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2"/>' },
 };
 
 // t = Wikipedia title (for live photo + description), r = region
@@ -113,21 +113,33 @@ export const PLACES = [
   { id: 'leventis', n: 'Leventis Museum', t: 'Leventis Municipal Museum of Nicosia', c: 'museum', lat: 35.1706, lng: 33.3617, r: 'nicosia' },
   { id: 'ledra', n: 'Ledra Street', t: 'Ledra Street', c: 'street', lat: 35.1744, lng: 33.3614, r: 'nicosia' },
 ];
+
+const EL = { kourion: 'Κούριο', amathus: 'Αμαθούντα', salamis: 'Σαλαμίνα', tombs: 'Τάφοι των Βασιλέων', neapaphos: 'Αρχαιολογικό Πάρκο Πάφου', khirokitia: 'Χοιροκοιτία', soli: 'Σόλοι', kition: 'Κίτιο', tamassos: 'Ταμασσός', kamares: 'Υδραγωγείο Καμάρες', kolossi: 'Κάστρο Κολοσσίου', kantara: 'Κάστρο Καντάρας', hilarion: 'Κάστρο Αγίου Ιλαρίωνα', buffavento: 'Κάστρο Βουφαβέντο', kyreniacastle: 'Κάστρο Κερύνειας', othello: 'Πύργος του Οθέλλου', limassolcastle: 'Κάστρο Λεμεσού', paphoscastle: 'Κάστρο Πάφου', kykkos: 'Μονή Κύκκου', stavrovouni: 'Μονή Σταυροβουνίου', machairas: 'Μονή Μαχαιρά', apostolos: 'Μονή Αποστόλου Ανδρέα', neophytos: 'Μονή Αγίου Νεοφύτου', chrysoroyiatissa: 'Μονή Χρυσορρογιάτισσας', araka: 'Παναγία του Άρακα', stegis: 'Άγιος Νικόλαος της Στέγης', lazarus: 'Ναός Αγίου Λαζάρου', bellapais: 'Αβαείο Μπελλαπάις', selimiye: 'Τέμενος Σελιμιγιέ', halasultan: 'Τεκές Χαλά Σουλτάν', petra: 'Πέτρα του Ρωμιού', capegreco: 'Κάβο Γκρέκο', olympus: 'Όλυμπος', caledonia: 'Καταρράκτης Καληδονίων', saltlake: 'Αλυκή Λάρνακας', akamas: 'Χερσόνησος Ακάμα', karpas: 'Χερσόνησος Καρπασίας', capeandreas: 'Ακρωτήριο Αποστόλου Ανδρέα', zenobia: 'Ναυάγιο Ζηνοβία', nissi: 'Παραλία Νησί', figtree: 'Κόλπος της Συκιάς', goldenbeach: 'Χρυσή Αμμουδιά', omodos: 'Όμοδος', kakopetria: 'Κακοπετριά', platres: 'Πλάτρες', fikardou: 'Φικάρδου', kalopanagiotis: 'Καλοπαναγιώτης', pedoulas: 'Πεδουλάς', prodromos: 'Πρόδρομος', agros: 'Άγρος', lefkara: 'Λεύκαρα', lysos: 'Λυσός', pissouri: 'Πισσούρι', latchi: 'Λατσί', kouklia: 'Κούκλια', kiti: 'Κίτι', lapithos: 'Λάπηθος', rizokarpaso: 'Ριζοκάρπασο', nicosia: 'Λευκωσία', limassol: 'Λεμεσός', larnaca: 'Λάρνακα', paphos: 'Πάφος', famagusta: 'Αμμόχωστος', kyrenia: 'Κερύνεια', ayianapa: 'Αγία Νάπα', polis: 'Πόλη Χρυσοχούς', protaras: 'Πρωταράς', cyprusmuseum: 'Κυπριακό Μουσείο', leventis: 'Μουσείο Λεβέντη', ledra: 'Οδός Λήδρας' };
+for (const p of PLACES) p.el = EL[p.id] || p.n;
+
+// Category groups for the simple filter chips
+export const GROUPS = {
+  sights: { l: 'Sights', el: 'Αξιοθέατα', c: '#b5651d', cats: ['ancient', 'castle', 'faith', 'museum', 'sight', 'view', 'street'] },
+  food: { l: 'Food & coffee', el: 'Φαγητό & καφές', c: '#e67e22', cats: ['taste', 'cafe', 'wine'] },
+  nature: { l: 'Nature & beaches', el: 'Φύση & παραλίες', c: '#3a8a4f', cats: ['nature', 'beach'] },
+  towns: { l: 'Villages & towns', el: 'Χωριά & πόλεις', c: '#d8553a', cats: ['village', 'town'] },
+};
+export const groupOf = c => Object.keys(GROUPS).find(g => GROUPS[g].cats.includes(c)) || 'sights';
 export const TOWNS = PLACES.filter(p => p.c === 'town' && ['nicosia', 'limassol', 'larnaca', 'paphos', 'famagusta', 'kyrenia'].includes(p.id));
 
 export const QUESTS = [
-  { id: 'castles', n: 'Castle hunter', d: 'Visit 4 castles', need: 4, f: s => s.c === 'castle' },
-  { id: 'ancient', n: 'Ancient Cyprus', d: 'Visit 4 ancient sites', need: 4, f: s => s.c === 'ancient' },
-  { id: 'faith', n: 'Monastery trail', d: 'Visit 4 monasteries, churches or mosques', need: 4, f: s => s.c === 'faith' },
-  { id: 'beach', n: 'Beach life', d: 'Visit 5 beaches', need: 5, f: s => s.c === 'beach' },
-  { id: 'meze', n: 'Meze marathon', d: 'Check in at 5 restaurants or tavernas', need: 5, f: s => s.c === 'taste' },
-  { id: 'coffee', n: 'Coffee crawl', d: 'Check in at 5 cafés or bakeries', need: 5, f: s => s.c === 'cafe' },
-  { id: 'mountain', n: 'Mountain villages', d: 'Visit 4 places in the Troodos mountains', need: 4, f: s => s.r === 'troodos' },
-  { id: 'cities', n: 'City hopper', d: 'Visit the 6 main towns', need: 6, f: s => ['nicosia', 'limassol', 'larnaca', 'paphos', 'famagusta', 'kyrenia'].includes(s.id) },
-  { id: 'capes', n: 'Cape to cape', d: "Cape Greco, Cape Apostolos Andreas and Akamas", need: 3, f: s => ['capegreco', 'capeandreas', 'akamas'].includes(s.id) },
-  { id: 'island', n: 'Island explorer', d: 'Get a stamp in all 8 regions', need: 8, region: true },
-  { id: 'views', n: 'Sightseer', d: 'Visit 6 viewpoints, sights or museums', need: 6, f: s => ['view', 'sight', 'museum'].includes(s.c) },
-  { id: 'wine', n: 'Wine route', d: 'Visit 2 wineries', need: 2, f: s => s.c === 'wine' },
+  { id: 'castles', n: 'Castle hunter', d: 'Visit 4 castles', nel: 'Κυνηγός κάστρων', del: 'Επισκέψου 4 κάστρα', need: 4, f: s => s.c === 'castle' },
+  { id: 'ancient', n: 'Ancient Cyprus', d: 'Visit 4 ancient sites', nel: 'Αρχαία Κύπρος', del: 'Επισκέψου 4 αρχαίους χώρους', need: 4, f: s => s.c === 'ancient' },
+  { id: 'faith', n: 'Monastery trail', d: 'Visit 4 monasteries, churches or mosques', nel: 'Διαδρομή μοναστηριών', del: 'Επισκέψου 4 μοναστήρια, εκκλησίες ή τεμένη', need: 4, f: s => s.c === 'faith' },
+  { id: 'beach', n: 'Beach life', d: 'Visit 5 beaches', nel: 'Ζωή στην παραλία', del: 'Επισκέψου 5 παραλίες', need: 5, f: s => s.c === 'beach' },
+  { id: 'meze', n: 'Meze marathon', d: 'Check in at 5 restaurants or tavernas', nel: 'Μαραθώνιος μεζέ', del: 'Σταμάτα σε 5 εστιατόρια ή ταβέρνες', need: 5, f: s => s.c === 'taste' },
+  { id: 'coffee', n: 'Coffee crawl', d: 'Check in at 5 cafés or bakeries', nel: 'Γύρος καφέ', del: 'Σταμάτα σε 5 καφέ ή φούρνους', need: 5, f: s => s.c === 'cafe' },
+  { id: 'mountain', n: 'Mountain villages', d: 'Visit 4 places in the Troodos mountains', nel: 'Ορεινά χωριά', del: 'Επισκέψου 4 μέρη στο Τρόοδος', need: 4, f: s => s.r === 'troodos' },
+  { id: 'cities', n: 'City hopper', d: 'Visit the 6 main towns', nel: 'Από πόλη σε πόλη', del: 'Επισκέψου τις 6 μεγάλες πόλεις', need: 6, f: s => ['nicosia', 'limassol', 'larnaca', 'paphos', 'famagusta', 'kyrenia'].includes(s.id) },
+  { id: 'capes', n: 'Cape to cape', d: "Cape Greco, Cape Apostolos Andreas and Akamas", nel: 'Από κάβο σε κάβο', del: 'Κάβο Γκρέκο, Ακρωτήριο Αποστόλου Ανδρέα και Ακάμας', need: 3, f: s => ['capegreco', 'capeandreas', 'akamas'].includes(s.id) },
+  { id: 'island', n: 'Island explorer', d: 'Get a stamp in all 8 regions', nel: 'Εξερευνητής του νησιού', del: 'Πάρε σφραγίδα και στις 8 περιοχές', need: 8, region: true },
+  { id: 'views', n: 'Sightseer', d: 'Visit 6 viewpoints, sights or museums', nel: 'Περιηγητής', del: 'Επισκέψου 6 σημεία θέας, αξιοθέατα ή μουσεία', need: 6, f: s => ['view', 'sight', 'museum'].includes(s.c) },
+  { id: 'wine', n: 'Wine route', d: 'Visit 2 wineries', nel: 'Δρόμος του κρασιού', del: 'Επισκέψου 2 οινοποιεία', need: 2, f: s => s.c === 'wine' },
 ];
 
 export function dist(a1, o1, a2, o2) { const R = 6371, r = Math.PI / 180, dA = (a2 - a1) * r, dO = (o2 - o1) * r; const h = Math.sin(dA / 2) ** 2 + Math.cos(a1 * r) * Math.cos(a2 * r) * Math.sin(dO / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); }
@@ -138,28 +150,52 @@ const mem = new Map();
 function cget(k, ttl) { if (mem.has(k)) return mem.get(k); try { const v = JSON.parse(localStorage.getItem('cq_c_' + k)); if (v && Date.now() - v.t < ttl) { mem.set(k, v.d); return v.d; } } catch (e) {} return null; }
 function cset(k, d) { mem.set(k, d); try { localStorage.setItem('cq_c_' + k, JSON.stringify({ t: Date.now(), d })); } catch (e) { try { for (const key of Object.keys(localStorage)) if (key.startsWith('cq_c_osm')) localStorage.removeItem(key); } catch (e2) {} } }
 
-/* ---------- Wikipedia: live photos and summaries ---------- */
-const WIKI = 'https://en.wikipedia.org/w/api.php';
-export async function wikiInfo(titles) {
+/* ---------- Wikipedia: live photos and summaries (English or Greek) ---------- */
+const WIKI = 'https://en.wikipedia.org/w/api.php', WIKI_EL = 'https://el.wikipedia.org/w/api.php';
+function backMap(q) { const back = {}; for (const r of [...(q.normalized || []), ...(q.redirects || [])]) back[r.to] = back[r.from] || r.from; return back; }
+export async function wikiInfo(titles, lang = 'en') {
   const out = {}, need = [];
-  for (const t of titles) { const c = cget('w_' + t, 7 * 864e5); if (c) out[t] = c; else need.push(t); }
+  for (const t of titles) { const c = cget(`w${lang}_` + t, 7 * 864e5); if (c) out[t] = c; else need.push(t); }
   for (let i = 0; i < need.length; i += 20) {
     const chunk = need.slice(i, i + 20);
-    const u = `${WIKI}?action=query&format=json&origin=*&redirects=1&prop=pageimages|extracts|description&piprop=thumbnail&pithumbsize=800&exintro=1&explaintext=1&exsentences=3&exlimit=max&titles=${encodeURIComponent(chunk.join('|'))}`;
+    const u = `${WIKI}?action=query&format=json&origin=*&redirects=1&prop=pageimages|extracts|description${lang === 'el' ? '|langlinks&lllang=el&lllimit=max' : ''}&piprop=thumbnail&pithumbsize=800&exintro=1&explaintext=1&exsentences=3&exlimit=max&titles=${encodeURIComponent(chunk.join('|'))}`;
     try {
-      const j = await (await fetch(u)).json();
-      const back = {}; for (const r of [...(j.query.normalized || []), ...(j.query.redirects || [])]) back[r.to] = back[r.from] || r.from;
+      const j = await (await fetch(u)).json(); const back = backMap(j.query); const got = [];
       for (const p of Object.values(j.query.pages || {})) {
-        if (p.missing !== undefined) continue;
-        let orig = p.title; while (back[orig]) orig = back[orig];
+        if (p.missing !== undefined) continue; let orig = p.title; while (back[orig]) orig = back[orig];
         const v = { img: p.thumbnail ? p.thumbnail.source : null, ex: (p.extract || '').slice(0, 600), d: p.description || '', url: 'https://en.wikipedia.org/wiki/' + encodeURIComponent(p.title.replace(/ /g, '_')) };
-        out[orig] = v; cset('w_' + orig, v);
+        if (lang === 'el' && p.langlinks && p.langlinks[0]) v.elt = p.langlinks[0]['*'];
+        out[orig] = v; got.push(orig);
       }
+      if (lang === 'el') {
+        const elts = got.map(t => out[t].elt).filter(Boolean);
+        if (elts.length) {
+          const j2 = await (await fetch(`${WIKI_EL}?action=query&format=json&origin=*&redirects=1&prop=extracts&exintro=1&explaintext=1&exsentences=3&exlimit=max&titles=${encodeURIComponent(elts.join('|'))}`)).json();
+          const back2 = backMap(j2.query), ex = {};
+          for (const p of Object.values(j2.query.pages || {})) { let o = p.title; while (back2[o]) o = back2[o]; if (p.extract) ex[o] = { ex: p.extract.slice(0, 600), title: p.title }; }
+          for (const t of got) { const v = out[t]; if (v.elt && ex[v.elt]) { v.ex = ex[v.elt].ex; v.url = 'https://el.wikipedia.org/wiki/' + encodeURIComponent(ex[v.elt].title.replace(/ /g, '_')); } }
+        }
+      }
+      for (const t of got) cset(`w${lang}_` + t, out[t]);
     } catch (e) { /* offline: return what we have */ }
   }
   return out;
 }
-export async function wikiOne(title) { return (await wikiInfo([title]))[title] || null; }
+export async function wikiOne(title, lang = 'en') { return (await wikiInfo([title], lang))[title] || null; }
+// Small photos for map pins and mini-games
+export async function wikiThumbs(titles, size = 200) {
+  const out = {}, need = [];
+  for (const t of titles) { const c = cget(`wt${size}_` + t, 7 * 864e5); if (c !== null) out[t] = c; else need.push(t); }
+  for (let i = 0; i < need.length; i += 45) {
+    const chunk = need.slice(i, i + 45);
+    try {
+      const j = await (await fetch(`${WIKI}?action=query&format=json&origin=*&redirects=1&prop=pageimages&piprop=thumbnail&pithumbsize=${size}&titles=${encodeURIComponent(chunk.join('|'))}`)).json();
+      const back = backMap(j.query);
+      for (const p of Object.values(j.query.pages || {})) { let o = p.title; while (back[o]) o = back[o]; const v = p.thumbnail ? p.thumbnail.source : ''; out[o] = v; cset(`wt${size}_` + o, v); }
+    } catch (e) {}
+  }
+  return out;
+}
 
 /* ---------- OpenStreetMap: live places via Overpass ---------- */
 const OVERPASS = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter'];

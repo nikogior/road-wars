@@ -5,21 +5,25 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b3d5c">
 <title>Cyprus Quest</title>
-<meta name="description" content="Discover Cyprus in a game: drive a virtual car across the island, check in at real landmarks, tavernas, cafés and beaches, and challenge friends to photo guessing, road trip races and duels.">
+<meta name="description" content="Discover Cyprus in a game: drive across a 3D map of the island, stop at real landmarks, tavernas, cafés and beaches, learn facts and Greek words, and challenge friends. In English and Greek.">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.24.1/dist/maplibre-gl.css">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=M+PLUS+Rounded+1c:wght@700;800;900&family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
 <style>
-:root{--sea:#0e7cc2;--deep:#0b3d5c;--sand:#f7ecd5;--terra:#d8553a;--olive:#5d8a2f;--sun:#ffc84a;--ink:#13232e;--paper:#fffdf8;--mute:#5b6b75;--line:#e6dccb;--sb:env(safe-area-inset-bottom,0px);--st:env(safe-area-inset-top,0px);--nav:68px}
+:root{--sea:#0e7cc2;--deep:#0b3d5c;--sand:#f7ecd5;--terra:#d8553a;--olive:#5d8a2f;--sun:#ffc84a;--ink:#13232e;--paper:#fffdf8;--mute:#5b6b75;--line:#e6dccb;--sb:env(safe-area-inset-bottom,0px);--st:env(safe-area-inset-top,0px);--nav:64px}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0}
-body{font:16px/1.45 Nunito,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink);background:var(--deep);overflow:hidden;touch-action:manipulation}
-h1,h2,h3,.disp{font-family:'Lilita One',Nunito,system-ui,sans-serif;font-weight:400;margin:0;line-height:1.05}
+body{font:16px/1.45 Nunito,'M PLUS Rounded 1c',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink);background:#7fb4d6;overflow:hidden;touch-action:manipulation}
+h1,h2,h3,.disp{font-family:var(--disp);font-weight:400;margin:0;line-height:1.05}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
-input{font:16px Nunito,system-ui,sans-serif}
+input{font:16px Nunito,'M PLUS Rounded 1c',system-ui,sans-serif}
+:root{--disp:'Lilita One','M PLUS Rounded 1c',Nunito,system-ui,sans-serif}
+html[lang=el]{--disp:'M PLUS Rounded 1c','Lilita One',system-ui,sans-serif}
+html[lang=el] h1,html[lang=el] h2,html[lang=el] h3,html[lang=el] .disp{font-weight:900;letter-spacing:-.01em}
 [hidden]{display:none!important}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 18px;border-radius:16px;font-weight:900;background:var(--sea);color:#fff;box-shadow:0 4px 0 #075889;transition:transform .08s}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 18px;border-radius:16px;font-weight:900;background:var(--sea);color:#fff;box-shadow:0 4px 0 #075889;transition:transform .08s}
 .btn:active{transform:translateY(3px);box-shadow:0 1px 0 #075889}
 .btn.hot{background:var(--terra);box-shadow:0 4px 0 #9c3523}
 .btn.sun{background:var(--sun);color:var(--ink);box-shadow:0 4px 0 #b88a1a}
@@ -30,221 +34,264 @@ input{font:16px Nunito,system-ui,sans-serif}
 </style>
 </head>
 <body>
+<div id="boot" aria-hidden="true"><div class="in"><h1>Cyprus Quest</h1><p>Κύπρος · Cyprus</p><i></i></div></div>
 
 <style>
-#map{position:fixed;inset:0;background:#a8d8ef}
-.leaflet-container{font:inherit;background:#a8d8ef}
-#sky{position:fixed;inset:0;pointer-events:none;z-index:450;overflow:hidden}
-.cloud{position:absolute;left:-30%;opacity:.5;animation:drift linear infinite;filter:drop-shadow(0 20px 8px rgba(11,61,92,.15))}
-@keyframes drift{to{transform:translateX(170vw)}}
-.gull{position:absolute;left:-8%;animation:fly 34s linear infinite}
-.gull svg{animation:flap .45s ease-in-out infinite alternate}
-@keyframes fly{to{transform:translate(120vw,-10vh)}}
-@keyframes flap{to{transform:scaleY(.45)}}
-/* markers */
-.pin{transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center;filter:drop-shadow(0 3px 2px rgba(0,0,0,.3));transition:transform .15s}
-.pin .b{width:40px;height:40px;border-radius:50% 50% 50% 4px;transform:rotate(-45deg);background:var(--c);border:3px solid #fff;display:grid;place-items:center}
-.pin .b svg{transform:rotate(45deg);width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.pin .l{margin-top:2px;font-size:12px;font-weight:900;background:rgba(255,253,248,.95);padding:1px 7px;border-radius:9px;white-space:nowrap;color:var(--ink);display:none}
-.zl .pin .l{display:block}
-.pin.done .b::after{content:'';position:absolute;right:-6px;top:-6px;width:16px;height:16px;border-radius:50%;background:var(--olive) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8l3 3 5-6' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E");border:2px solid #fff;transform:rotate(45deg)}
-.dot{transform:translate(-50%,-50%);width:28px;height:28px;border-radius:50%;background:var(--c);border:2.5px solid #fff;display:grid;place-items:center;box-shadow:0 2px 4px rgba(0,0,0,.3)}
-.dot svg{width:16px;height:16px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-.dot.done{outline:3px solid var(--olive)}
-.car{transform:translate(-50%,-70%);display:flex;flex-direction:column;align-items:center;filter:drop-shadow(0 3px 2px rgba(0,0,0,.35))}
-.car svg{width:56px;height:35px;animation:bob .6s ease-in-out infinite alternate}
-.car.l svg{transform:scaleX(-1)}
-@keyframes bob{to{translate:0 -2px}}
-.car b{font-size:12px;font-weight:900;background:var(--c);color:#111;padding:1px 8px;border-radius:9px;white-space:nowrap;border:2px solid #111;margin-top:-3px}
-.car.me b{outline:3px solid #fff}
-.car.ghost{opacity:.85}
+#map{position:fixed;inset:0}
+.maplibregl-ctrl-attrib{font-size:11px}
+body.racing .maplibregl-ctrl-bottom-right{bottom:auto;top:calc(env(safe-area-inset-top) + 70px)}
+#boot{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:radial-gradient(circle at 50% 35%,#1f6f9c,#0b3d5c 70%);color:#fff;transition:opacity .6s}#boot.out{opacity:0;pointer-events:none}#boot .in{text-align:center}#boot h1{font-size:44px;color:#ffc84a;text-shadow:0 3px 0 #0a2b40}#boot p{margin:8px 0 18px;opacity:.85;font-weight:800}#boot i{display:block;margin:auto;width:38px;height:38px;border-radius:50%;border:4px solid rgba(255,255,255,.25);border-top-color:#ffc84a;animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+.maplibregl-ctrl-bottom-right{bottom:calc(var(--nav) + var(--sb) + 4px)}
+@media (min-width:900px){.maplibregl-ctrl-bottom-right{bottom:0}}
+.hl{display:flex;flex-direction:column;align-items:center;cursor:pointer;filter:drop-shadow(0 4px 4px rgba(0,0,0,.35))}
+.hl .ph{width:46px;height:46px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 3px var(--c);background:var(--c) center/cover no-repeat;display:grid;place-items:center;position:relative}
+.hl .ph svg{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.hl .ph.img svg{display:none}
+.hl .stem{width:3px;height:10px;background:#fff;box-shadow:0 0 0 1px var(--c)}
+.hl .lb{margin-top:3px;font-size:12px;font-weight:900;background:rgba(255,253,248,.95);padding:1px 8px;border-radius:9px;white-space:nowrap;color:var(--ink);display:none}
+.zl .hl .lb{display:block}
+.hl.done .ph::after{content:'';position:absolute;right:-6px;top:-6px;width:18px;height:18px;border-radius:50%;background:var(--olive) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8l3 3 5-6' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E");border:2px solid #fff}
+.flatcar{filter:drop-shadow(0 6px 5px rgba(0,0,0,.45))}
+.flatcar svg{width:30px;height:54px;display:block}
+.ctag{font-size:12px;font-weight:900;background:var(--c);color:#111;padding:1px 8px;border-radius:9px;white-space:nowrap;border:2px solid #111;transform:translateY(-34px);pointer-events:none}
+.ctag.me{outline:3px solid #fff}
 </style>
-<div id="map" role="application" aria-label="Map of Cyprus"></div>
-<div id="sky" aria-hidden="true"></div>
+<div id="map" role="application" aria-label="3D map of Cyprus"></div>
 
 <style>
-#top{position:fixed;z-index:800;top:calc(var(--st) + 8px);left:8px;right:8px;display:flex;gap:6px;align-items:flex-start;flex-wrap:wrap;pointer-events:none}
+#top{position:fixed;z-index:800;top:calc(var(--st) + 8px);left:8px;right:8px;display:flex;gap:8px;align-items:flex-start;pointer-events:none}
 #top>*{pointer-events:auto}
-.chip{background:rgba(255,253,248,.96);border-radius:18px;padding:6px 10px;display:flex;align-items:center;gap:8px;min-height:48px;box-shadow:0 4px 16px rgba(11,61,92,.22)}
-.brand{background:var(--deep);color:#fff}
-.brand svg{width:32px;height:32px}
-.brand span{font-family:'Lilita One';font-size:19px;line-height:1}
-#meChip svg{width:42px;height:26px}
-#meName{font-weight:900;font-size:13px;max-width:8em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
-.xpbar{width:90px;height:7px;border-radius:4px;background:#e9e2d2;overflow:hidden;margin-top:3px}
-.xpbar i{display:block;height:100%;background:linear-gradient(90deg,var(--sun),var(--terra));width:0;transition:width .4s}
-.lvl{background:var(--sea);color:#fff;border-radius:10px;font-weight:900;font-size:12px;padding:1px 7px}
-#fuelChip{font-weight:900;font-size:13px}
-#fuelChip .g{width:60px;height:10px;border-radius:5px;background:#e9e2d2;overflow:hidden}
-#fuelChip .g i{display:block;height:100%;background:var(--olive);transition:width .4s}
-#onl{font-size:12px;font-weight:900}
-#onl i{width:9px;height:9px;border-radius:50%;background:#bbb;display:inline-block;margin-right:4px}
-#onl.live i{background:#2ecc71;box-shadow:0 0 0 4px rgba(46,204,113,.25)}
+.chip{background:rgba(255,253,248,.96);border-radius:20px;padding:6px 12px 6px 6px;display:flex;align-items:center;gap:10px;min-height:52px;box-shadow:0 4px 16px rgba(11,61,92,.25)}
+.ring{position:relative;width:44px;height:44px;flex:none}
+.ring svg.r{position:absolute;inset:0;transform:rotate(-90deg)}
+.ring .av{position:absolute;inset:5px;border-radius:50%;background:#e8f3fa;display:grid;place-items:center;overflow:hidden}
+.ring .av svg{width:30px;height:19px}
+.ring b{position:absolute;right:-4px;bottom:-3px;background:var(--terra);color:#fff;border-radius:10px;font-size:11px;padding:0 5px;border:2px solid #fff}
+#meName{font-weight:900;font-size:14px;max-width:9em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block;line-height:1.2}
+.fuel{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:800;color:var(--mute)}
+.fuel .g{width:64px;height:7px;border-radius:4px;background:#e9e2d2;overflow:hidden}
+.fuel .g i{display:block;height:100%;background:var(--olive);transition:width .4s}
 .sp{flex:1}
-.ib{width:48px;height:48px;border-radius:16px;background:rgba(255,253,248,.96);box-shadow:0 4px 16px rgba(11,61,92,.22);display:grid;place-items:center}
-.ib svg{width:22px;height:22px;fill:none;stroke:var(--deep);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-.ib.on{background:var(--sun)}
-@media (max-width:560px){.brand span{display:none}#fuelChip .g{width:42px}.xpbar{width:64px}}
+#onl{font-size:12px;font-weight:900;min-height:40px;padding:6px 12px;border-radius:20px;background:rgba(255,253,248,.92);display:flex;align-items:center;gap:6px;box-shadow:0 4px 16px rgba(11,61,92,.2)}
+#onl i{width:9px;height:9px;border-radius:50%;background:#bbb;display:inline-block}
+#onl.live i{background:#2ecc71;box-shadow:0 0 0 4px rgba(46,204,113,.25)}
+.ib{width:52px;height:52px;border-radius:18px;background:rgba(255,253,248,.96);box-shadow:0 4px 16px rgba(11,61,92,.25);display:grid;place-items:center}
+.ib svg{width:24px;height:24px;fill:none;stroke:var(--deep);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#fab{position:fixed;z-index:790;right:10px;top:calc(var(--st) + 72px);display:flex;flex-direction:column;gap:8px}
+#fab .ib{width:46px;height:46px;border-radius:15px;font-weight:900;font-size:14px;color:var(--deep)}
+#fab .ib.on{background:var(--deep);color:#fff}
 </style>
 <header id="top">
-  <div class="chip brand"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="#0e7cc2"/><circle cx="26" cy="15" r="7" fill="#ffc84a"/><path d="M4 25q4-3 8 0t8 0 8 0 8 0v15H4z" fill="#fff" opacity=".9"/><path d="M8 26l7-9 5 6 3-3 6 6z" fill="#5d8a2f"/></svg><span>Cyprus Quest</span></div>
-  <button class="chip" id="meChip" aria-label="Your passport"><span id="meCar"></span><span><span id="meName">Explorer</span><span style="display:flex;align-items:center;gap:5px"><span class="lvl" id="meLvl">Lv 1</span><span class="xpbar"><i id="meXp"></i></span></span></span></button>
-  <div class="chip" id="fuelChip" title="Fuel: refills over time, or grab a coffee"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5d8a2f" stroke-width="2.2" stroke-linecap="round"><path d="M4 21V5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v16M3 21h13M15 9h2a2 2 0 0 1 2 2v6a1.5 1.5 0 0 0 3 0V8l-3-3M7 8h5"/></svg><span class="g"><i id="fuelBar"></i></span><span id="fuelTxt">100</span></div>
-  <div class="chip" id="onl"><span><i></i><span id="onlTxt">Offline</span></span></div>
+  <button class="chip" id="meChip" aria-label="Your passport">
+    <span class="ring"><svg class="r" viewBox="0 0 44 44"><circle cx="22" cy="22" r="20" fill="none" stroke="#e9e2d2" stroke-width="4"/><circle id="xpRing" cx="22" cy="22" r="20" fill="none" stroke="#ffc84a" stroke-width="4" stroke-linecap="round" stroke-dasharray="125.7" stroke-dashoffset="125.7"/></svg><span class="av" id="meCar"></span><b id="meLvl">1</b></span>
+    <span style="text-align:left"><span id="meName">Explorer</span><span class="fuel"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#5d8a2f" stroke-width="2.4" stroke-linecap="round"><path d="M4 21V5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v16M3 21h13M15 9h2a2 2 0 0 1 2 2v6a1.5 1.5 0 0 0 3 0V8l-3-3"/></svg><span class="g"><i id="fuelBar"></i></span><span id="fuelTxt">100</span></span></span>
+  </button>
   <span class="sp"></span>
-  <button class="ib" id="bMusic" aria-label="Music on or off"><svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13M9 18a3 3 0 1 1-3-3 3 3 0 0 1 3 3zM21 16a3 3 0 1 1-3-3 3 3 0 0 1 3 3z"/></svg></button>
-  <button class="ib" id="bBoard" aria-label="Leaderboard"><svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/></svg></button>
+  <div id="onl"><i></i><span id="onlTxt">…</span></div>
+  <button class="ib" id="bMenu" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 </header>
+<div id="fab"><button class="ib on" id="b3d" aria-label="3D view">3D</button><button class="ib" id="bMe" aria-label="Back to my car"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button></div>
 
 <style>
-#tabs{position:fixed;z-index:820;left:0;right:0;bottom:0;height:calc(var(--nav) + var(--sb));padding-bottom:var(--sb);background:var(--paper);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));box-shadow:0 -4px 18px rgba(11,61,92,.18)}
+#tabs{position:fixed;z-index:820;left:0;right:0;bottom:0;height:calc(var(--nav) + var(--sb));padding-bottom:var(--sb);background:var(--paper);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));box-shadow:0 -4px 18px rgba(11,61,92,.18)}
 #tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;font-weight:900;color:var(--mute)}
 #tabs svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #tabs button[aria-selected=true]{color:var(--terra)}
-#tabs button[aria-selected=true] svg{stroke-width:2.6}
-#sheet{position:fixed;z-index:810;left:0;right:0;bottom:calc(var(--nav) + var(--sb));max-height:46vh;max-height:46dvh;background:var(--paper);border-radius:24px 24px 0 0;box-shadow:0 -6px 24px rgba(11,61,92,.2);display:flex;flex-direction:column;transition:transform .25s}
-#sheet.min{transform:translateY(calc(100% - 44px))}
-#grab{height:30px;flex:none;display:grid;place-items:center;width:100%}
+#sheet{position:fixed;z-index:810;left:0;right:0;bottom:calc(var(--nav) + var(--sb));max-height:62vh;max-height:62dvh;background:var(--paper);border-radius:24px 24px 0 0;box-shadow:0 -6px 24px rgba(11,61,92,.22);display:flex;flex-direction:column}
+#grab{height:26px;flex:none;display:grid;place-items:center;width:100%}
 #grab i{width:44px;height:5px;border-radius:3px;background:#d9cfbd}
-#sheetBody{overflow:auto;padding:0 16px 16px;-webkit-overflow-scrolling:touch}
+#sheetBody{overflow:auto;padding:0 16px 14px;-webkit-overflow-scrolling:touch}
+#sheet.peek .more{display:none}
 @media (min-width:900px){
-  #sheet{left:12px;right:auto;width:400px;top:calc(var(--st) + 72px);bottom:calc(var(--nav) + 12px);max-height:none;border-radius:24px}
-  #sheet.min{transform:none}#grab{display:none}#sheetBody{padding-top:16px}
+  #sheet{left:12px;right:auto;width:400px;top:calc(var(--st) + 76px);bottom:calc(var(--nav) + 18px);max-height:none;border-radius:24px}
+  #sheet.peek .more{display:block}#grab{display:none}#sheetBody{padding-top:16px}
   #tabs{left:12px;right:auto;width:400px;bottom:8px;border-radius:20px;height:var(--nav)}
 }
-.sh h2{font-size:26px;color:var(--deep)}
-.sh .sub{color:var(--mute);font-weight:700;font-size:14px;margin:2px 0 12px}
-.cats{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin:0 -16px 8px;padding-left:16px;padding-right:16px}
-.cats button{flex:none;display:flex;align-items:center;gap:5px;border-radius:20px;padding:6px 12px 6px 6px;font-weight:800;font-size:13px;background:#f1eadc;min-height:40px}
-.cats button i{width:26px;height:26px;border-radius:50%;background:var(--c);display:grid;place-items:center}
-.cats button i svg{width:15px;height:15px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-.cats button.off{opacity:.4}
-.search{display:flex;gap:6px;margin-bottom:10px}
+.sh h2{font-size:24px;color:var(--deep)}
+.sub{color:var(--mute);font-weight:700;font-size:14px;margin:2px 0 10px}
+.next{display:grid;grid-template-columns:72px minmax(0,1fr);gap:12px;align-items:center;background:#fff;border:2px solid var(--line);border-radius:20px;padding:10px}
+.next .im{width:72px;height:72px;border-radius:16px;background:var(--c) center/cover;display:grid;place-items:center}
+.next .im svg{width:34px;height:34px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.next .im.img svg{display:none}
+.next small{display:block;color:var(--terra);font-weight:900;font-size:12px}
+.next b{display:block;font-family:var(--disp);font-weight:400;font-size:21px;line-height:1.1;color:var(--deep)}
+.next span.m{color:var(--mute);font-weight:700;font-size:13px}
+.nextacts{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:10px}
+.chips{display:flex;gap:6px;overflow-x:auto;margin:12px -16px 8px;padding:0 16px 4px}
+.chips button{flex:none;display:flex;align-items:center;gap:6px;border-radius:20px;padding:6px 12px 6px 6px;font-weight:800;font-size:13px;background:#f1eadc;min-height:42px}
+.chips button i{width:28px;height:28px;border-radius:50%;background:var(--c)}
+.chips button.off{opacity:.4}
+.search{display:flex;gap:6px;margin-top:12px}
 .search input{flex:1;border:2px solid var(--line);border-radius:14px;padding:10px 12px;min-height:46px;background:#fff}
-.li{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 6px;border-radius:14px;width:100%;text-align:left}
+.li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center;padding:7px 6px;border-radius:14px;width:100%;text-align:left}
 .li:hover,.li:focus-visible{background:#f4ede0}
-.li .ic{width:40px;height:40px;border-radius:12px;background:var(--c);display:grid;place-items:center}
+.li .ic{width:44px;height:44px;border-radius:12px;background:var(--c) center/cover;display:grid;place-items:center}
 .li .ic svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+.li .ic.img svg{display:none}
 .li b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .li small{color:var(--mute);font-weight:700;font-size:12px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .li .r{font-weight:900;font-size:13px;color:var(--sea);text-align:right;white-space:nowrap}
 .li .r.ok{color:var(--olive)}
-.hd{font-family:'Lilita One';font-size:19px;color:var(--terra);margin:14px 0 6px}
+.hd{font-family:var(--disp);font-size:19px;color:var(--terra);margin:14px 0 6px}
 .note{font-size:13px;color:var(--mute);font-weight:700}
-.modes{display:grid;gap:10px}
-.mode{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;align-items:center;background:#fff;border:2px solid var(--line);border-radius:20px;padding:12px;text-align:left}
-.mode svg{width:64px;height:64px}
-.mode b{font-family:'Lilita One';font-weight:400;font-size:20px;color:var(--deep);display:block}
-.mode small{color:var(--mute);font-weight:700}
+.mode{background:#fff;border:2px solid var(--line);border-radius:22px;padding:12px;margin-bottom:10px;display:grid;grid-template-columns:76px minmax(0,1fr);gap:12px;align-items:center}
+.mode .art{width:76px;height:76px;border-radius:18px;background:var(--c) center/cover;display:grid;place-items:center}
+.mode .art svg{width:46px;height:46px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.mode b{font-family:var(--disp);font-weight:400;font-size:21px;color:var(--deep);display:block}
+.mode small{color:var(--mute);font-weight:700;display:block;margin-bottom:8px}
+.mode .row{display:flex;gap:6px;flex-wrap:wrap}
+.mode .row .btn{min-height:40px;padding:0 14px;font-size:14px;border-radius:13px}
 .q{background:#fff;border:2px solid var(--line);border-radius:16px;padding:10px 12px;margin-bottom:8px}
-.q .t{display:flex;justify-content:space-between;gap:8px;font-weight:900}
-.q .t span:last-child{color:var(--sea)}
+.q .tt{display:flex;justify-content:space-between;gap:8px;font-weight:900}
+.q .tt span:last-child{color:var(--sea)}
 .q.done{border-color:var(--olive);background:#f2f8ea}
-.q.done .t span:last-child{color:var(--olive)}
 .q small{color:var(--mute);font-weight:700}
 .pb{height:9px;border-radius:5px;background:#eee4d3;overflow:hidden;margin-top:6px}
-.pb i{display:block;height:100%;background:linear-gradient(90deg,var(--sea),var(--olive))}
+.pb i{display:block;height:100%;background:linear-gradient(90deg,var(--sea),var(--olive));transition:width .8s}
 .regs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
-.reg{background:#fff;border:2px dashed var(--line);border-radius:14px;padding:8px 4px;text-align:center;font-size:12px;font-weight:900}
+.reg{background:#fff;border:2px dashed var(--line);border-radius:14px;padding:8px 4px;text-align:center;font-size:12px;font-weight:900;line-height:1.2}
 .reg.got{border:2px solid var(--terra);background:#fff3ee;color:var(--terra)}
-.pl{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 4px;border-bottom:1px solid var(--line)}
-.pl svg{width:44px;height:28px}
-.pl b{display:block}
-.pl small{color:var(--mute);font-weight:700}
+.stats3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.stats3 div{background:var(--deep);color:#fff;border-radius:16px;padding:10px;text-align:center;font-weight:800;font-size:12px}
+.stats3 b{display:block;font-family:var(--disp);font-weight:400;font-size:24px;color:var(--sun)}
+.stamps{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px}
+.stamp{border:2px dashed var(--c);border-radius:14px;padding:8px 6px;text-align:center;font-size:12px;font-weight:900;transform:rotate(-2deg);background:#fff}
+.stamp:nth-child(2n){transform:rotate(2deg)}
+.stamp i{width:36px;height:36px;border-radius:50%;background:var(--c);display:grid;place-items:center;margin:0 auto 4px}
+.stamp i svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 </style>
-<section id="sheet" aria-label="Game panel"><button id="grab" aria-label="Show or hide the panel"><i></i></button><div id="sheetBody"></div></section>
+<section id="sheet" class="peek" aria-label="Game panel"><button id="grab" aria-label="Show more or less"><i></i></button><div id="sheetBody"></div></section>
 <nav id="tabs" role="tablist">
-  <button role="tab" data-tab="explore" aria-selected="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>Explore</button>
-  <button role="tab" data-tab="guess"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" rx="3"/><circle cx="12" cy="13" r="4"/><path d="M8 6l2-3h4l2 3"/></svg>Guess</button>
-  <button role="tab" data-tab="race"><svg viewBox="0 0 24 24"><path d="M4 21V4M4 4h13l-2 4 2 4H4"/></svg>Race</button>
-  <button role="tab" data-tab="duel"><svg viewBox="0 0 24 24"><path d="M14.5 17.5L3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2M9.5 17.5L21 6V3h-3L6.5 14.5M11 19l-6-6M8 16l-4 4M5 21l-2-2"/></svg>Duel</button>
-  <button role="tab" data-tab="quests"><svg viewBox="0 0 24 24"><path d="M4 4h12l4 4v12H4z"/><path d="M8 12l3 3 5-6"/></svg>Quests</button>
+  <button role="tab" data-tab="explore" aria-selected="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg><span data-t="explore">Explore</span></button>
+  <button role="tab" data-tab="play"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 11v3M5.5 12.5h3M15 11.5h.01M18 13.5h.01"/></svg><span data-t="play">Play</span></button>
+  <button role="tab" data-tab="passport"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="12" cy="10" r="3"/><path d="M9 16h6"/></svg><span data-t="passport">Passport</span></button>
 </nav>
 
 <style>
-#card{position:fixed;z-index:900;left:0;right:0;bottom:calc(var(--nav) + var(--sb));background:var(--paper);border-radius:24px 24px 0 0;box-shadow:0 -8px 30px rgba(11,61,92,.3);max-height:70vh;max-height:70dvh;overflow:auto;animation:up .25s ease-out}
+#card{position:fixed;z-index:900;left:0;right:0;bottom:calc(var(--nav) + var(--sb));background:var(--paper);border-radius:24px 24px 0 0;box-shadow:0 -8px 30px rgba(11,61,92,.3);max-height:72vh;max-height:72dvh;overflow:auto;animation:up .25s ease-out}
 @keyframes up{from{transform:translateY(40px);opacity:0}}
-@media (min-width:900px){#card{left:auto;right:12px;width:420px;bottom:12px;top:calc(var(--st) + 72px);max-height:none;border-radius:24px}}
-#cardImg{width:100%;height:190px;object-fit:cover;display:block;border-radius:24px 24px 0 0;background:#dfeef6}
-.cimg-ph{height:120px;border-radius:24px 24px 0 0;display:grid;place-items:center}
-.cimg-ph svg{width:64px;height:64px;fill:none;stroke:#fff;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+@media (min-width:900px){#card{left:auto;right:12px;width:420px;bottom:12px;top:calc(var(--st) + 76px);max-height:none;border-radius:24px}}
+.chero{width:100%;height:200px;object-fit:cover;display:block;border-radius:24px 24px 0 0;background:#dfeef6}
+.cimg-ph{height:110px;border-radius:24px 24px 0 0;display:grid;place-items:center}
+.cimg-ph svg{width:56px;height:56px;fill:none;stroke:#fff;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .cb{padding:14px 16px 18px}
 .cb h2{font-size:28px;color:var(--deep)}
 .tagrow{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
 .tag{background:#f1eadc;border-radius:10px;padding:3px 9px;font-size:13px;font-weight:800}
 .tag.c{background:var(--c);color:#fff}
 .cb p{margin:8px 0;font-size:15px}
-.cb .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-.cb .acts .btn{flex:1}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.acts .btn{flex:1}
 .x{position:absolute;right:10px;top:10px;width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.92);display:grid;place-items:center;box-shadow:0 2px 8px rgba(0,0,0,.2);z-index:2}
 .x svg{width:20px;height:20px;stroke:var(--ink);stroke-width:2.6;stroke-linecap:round}
 .src{font-size:12px;color:var(--mute);margin-top:10px}
 .src a{color:var(--sea);font-weight:800}
+#drive{position:fixed;z-index:830;left:50%;transform:translateX(-50%);bottom:calc(var(--nav) + var(--sb) + 14px);width:min(460px,calc(100% - 20px));background:rgba(11,61,92,.94);color:#fff;border-radius:20px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+#drive b{font-family:var(--disp);font-weight:400;font-size:19px;color:var(--sun)}
+#drive .bar{height:6px;border-radius:3px;background:rgba(255,255,255,.2);margin:8px 0;overflow:hidden}
+#drive .bar i{display:block;height:100%;background:var(--sun);width:0}
+#drive p{margin:0;font-size:14px;font-weight:700}
+#drive p em{font-style:normal;color:var(--sun);font-weight:900}
 </style>
 <div id="card" hidden role="dialog" aria-label="Place"></div>
+<div id="drive" hidden aria-live="polite"><b id="drTo"></b><div class="bar"><i id="drBar"></i></div><p id="drFact"></p></div>
 
 <style>
 .ov{position:fixed;inset:0;z-index:2000;background:rgba(11,61,92,.55);display:flex;align-items:center;justify-content:center;padding:calc(var(--st) + 12px) 12px calc(var(--sb) + 12px)}
 .box{background:var(--paper);border-radius:26px;width:min(520px,100%);max-height:100%;overflow:auto;padding:20px 18px;position:relative;box-shadow:0 20px 60px rgba(0,0,0,.35)}
 .box h2{font-size:30px;color:var(--deep)}
-.box .lede{color:var(--mute);font-weight:700;margin:6px 0 14px}
-.box label{display:block;font-weight:900;font-size:14px;margin:12px 0 5px}
+.lede{color:var(--mute);font-weight:700;margin:6px 0 14px}
+.box label,.lab{display:block;font-weight:900;font-size:14px;margin:12px 0 5px}
 .box input[type=text]{width:100%;border:2px solid var(--line);border-radius:14px;padding:11px 12px;min-height:48px;background:#fff}
 .sw{display:flex;gap:8px;flex-wrap:wrap}
-.sw button{width:40px;height:40px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px var(--line)}
+.sw button{width:42px;height:42px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px var(--line)}
 .sw button.sel{box-shadow:0 0 0 3px var(--ink)}
+.seg{display:inline-flex;background:#f1eadc;border-radius:14px;padding:4px;gap:4px}
+.seg button{border-radius:11px;padding:8px 14px;font-weight:900;min-height:40px}
+.seg button.sel{background:var(--deep);color:#fff}
 .towns{display:flex;flex-wrap:wrap;gap:6px}
 .towns button{border-radius:12px;padding:8px 12px;background:#f1eadc;font-weight:800;min-height:42px}
 .towns button.sel{background:var(--terra);color:#fff}
-#onboard{background:#8ccfee;display:block;overflow:auto;padding:0}
-#poster{position:fixed;inset:0;width:100%;height:100%}
-#onboard .box{margin:calc(var(--st) + 22vh) auto 40px;width:min(460px,calc(100% - 24px))}
+#onboard{background:linear-gradient(180deg,rgba(11,61,92,0) 0,rgba(11,61,92,.15) 40%,rgba(11,61,92,.55));display:block;overflow:auto;padding:0}
+#onboard .box{margin:calc(var(--st) + 26vh) auto 40px;width:min(460px,calc(100% - 24px))}
 #onboard h1{font-size:46px;color:var(--deep);text-align:center}
-#onboard h1 span{display:block;font-size:20px;color:var(--terra);margin-top:4px}
+#onboard h1 span{display:block;font-size:19px;color:var(--terra);margin-top:6px}
+.mrow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-weight:900}
+.tabsm{display:flex;gap:6px;margin:10px 0;overflow-x:auto}
+.tabsm button{flex:none;border-radius:12px;padding:8px 12px;font-weight:900;background:#f1eadc;min-height:42px}
+.tabsm button.sel{background:var(--deep);color:#fff}
+.rk{font-family:var(--disp);font-size:20px;color:var(--mute);width:1.6em;text-align:center}
+.lbr{display:grid;grid-template-columns:2em 44px minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 2px;border-bottom:1px solid var(--line)}
+.lbr svg{width:44px;height:28px}
+.lbr.me{background:#fff6df;border-radius:12px}
+.lbr .v{font-family:var(--disp);font-size:20px;color:var(--terra);text-align:right}
+.lbr small{display:block;color:var(--mute);font-weight:700;font-size:12px}
+.pl{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 4px;border-bottom:1px solid var(--line)}
+.pl svg{width:44px;height:28px}
+.pl b{display:block}
+.pl small{color:var(--mute);font-weight:700}
+.code{font-family:var(--disp);font-size:34px;letter-spacing:.08em;color:var(--terra);text-align:center;margin:8px 0}
 </style>
 <div id="onboard" class="ov" hidden>
-  <svg id="poster" aria-hidden="true" preserveAspectRatio="xMidYMax slice"></svg>
   <div class="box">
-    <h1>Cyprus Quest<span>Discover the island, one stamp at a time</span></h1>
-    <p class="lede" style="text-align:center">Drive a little car around Cyprus. Check in at real castles, tavernas, beaches and mountain villages, then challenge friends.</p>
-    <label for="obName">Your explorer name</label>
-    <input type="text" id="obName" maxlength="16" placeholder="e.g. Eleni" autocomplete="nickname">
-    <label>Your car</label>
+    <div style="display:flex;justify-content:center;margin-bottom:10px"><div class="seg" id="obLang"><button data-l="en">English</button><button data-l="el">Ελληνικά</button></div></div>
+    <h1>Cyprus Quest<span data-t="tagline"></span></h1>
+    <p class="lede" style="text-align:center" data-t="intro"></p>
+    <label for="obName" data-t="yourName"></label>
+    <input type="text" id="obName" maxlength="16" autocomplete="nickname">
+    <span class="lab" data-t="yourCar"></span>
     <div class="sw" id="obSw"></div>
-    <label>Start your trip in</label>
+    <span class="lab" id="obTownL" data-t="startIn"></span>
     <div class="towns" id="obTown"></div>
-    <button class="btn hot wide" id="obGo" style="margin-top:18px;font-size:20px;min-height:54px" disabled>Start exploring</button>
-    <p class="note" style="margin-top:10px;text-align:center">Your explorer name, car and scores appear on the public leaderboard. Place data comes live from OpenStreetMap and Wikipedia.</p>
+    <button class="btn hot wide" id="obGo" style="margin-top:18px;font-size:20px;min-height:56px" disabled></button>
+    <p class="note" style="margin-top:10px;text-align:center" data-t="publicNote"></p>
   </div>
 </div>
 
 <style>
-#mg{z-index:2600;background:rgba(11,61,92,.86);flex-direction:column;gap:14px;color:#fff;text-align:center}
+#mg{z-index:2600;background:rgba(11,61,92,.9);flex-direction:column;gap:14px;color:#fff;text-align:center}
 #mg h2{font-size:30px;color:var(--sun)}
 #mgStage{position:relative;width:min(520px,100%);flex:1;max-height:62vh;border-radius:24px;overflow:hidden;background:#0a2f47}
-#mgStage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#mgStage img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .vf{position:absolute;inset:18% 14%;border:4px solid #fff;border-radius:12px;box-shadow:0 0 0 2000px rgba(0,0,0,.35)}
-.vf::before,.vf::after{content:'';position:absolute;left:50%;top:50%;width:30px;height:30px;margin:-15px;border:3px solid rgba(255,255,255,.9);border-radius:50%}
-.meter{position:absolute;left:8%;right:8%;bottom:22px;height:28px;border-radius:14px;background:rgba(255,255,255,.2);overflow:hidden}
-.meter .z{position:absolute;top:0;bottom:0;background:rgba(255,200,74,.85)}
+.vf::before{content:'';position:absolute;left:50%;top:50%;width:30px;height:30px;margin:-15px;border:3px solid rgba(255,255,255,.9);border-radius:50%}
+.meter{position:absolute;left:8%;right:8%;bottom:22px;height:28px;border-radius:14px;background:rgba(255,255,255,.22);overflow:hidden}
+.meter .z{position:absolute;top:0;bottom:0;background:rgba(255,200,74,.9)}
 .meter .n{position:absolute;top:-4px;bottom:-4px;width:6px;margin-left:-3px;background:#fff;border-radius:3px;box-shadow:0 0 8px #000}
 #mgInfo{font-weight:800;min-height:1.4em}
 #mgBtn{min-width:200px;min-height:64px;font-size:24px}
-.food{position:absolute;padding:10px 14px;border-radius:18px;background:#fff;color:var(--ink);font-weight:900;font-size:17px;box-shadow:0 6px 14px rgba(0,0,0,.3);display:flex;align-items:center;gap:6px;white-space:nowrap}
-.food svg{width:26px;height:26px}
+.food{position:absolute;display:flex;flex-direction:column;align-items:center;gap:4px;background:none;color:#fff;font-weight:900;font-size:14px;text-shadow:0 2px 4px rgba(0,0,0,.6)}
+.food .plate{width:86px;height:86px;border-radius:50%;border:5px solid #fff;background:#ddd center/cover;box-shadow:0 8px 16px rgba(0,0,0,.35)}
 .food.gone{animation:pop .3s forwards}
-@keyframes pop{to{transform:scale(1.5);opacity:0}}
+.food.good.gone .plate{border-color:#7bd88f}.food.bad.gone .plate{border-color:#ff6b5a}
+@keyframes pop{to{transform:scale(1.4);opacity:0}}
 .stars{font-size:40px;letter-spacing:6px;color:var(--sun)}
-.stars i{color:rgba(255,255,255,.25);font-style:normal}
+.stars i{color:rgba(19,35,46,.18);font-style:normal}
+#mg .stars i{color:rgba(255,255,255,.25)}
+#reward{z-index:2700;background:rgba(11,61,92,.72)}
+#reward .box{text-align:center;overflow:visible;margin-top:60px}
+.slam{width:132px;height:132px;margin:-86px auto 6px;border-radius:50%;border:6px solid #fff;box-shadow:0 0 0 5px var(--c),0 12px 30px rgba(0,0,0,.35);background:var(--c) center/cover;display:grid;place-items:center;animation:slam .55s cubic-bezier(.2,1.6,.4,1) both}
+.slam svg{width:64px;height:64px;fill:none;stroke:#fff;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.slam.img svg{display:none}
+@keyframes slam{0%{transform:scale(3) rotate(-25deg);opacity:0}60%{transform:scale(.92) rotate(4deg);opacity:1}100%{transform:scale(1) rotate(-6deg)}}
+#reward h2{color:var(--terra)}
+.xpline{font-family:var(--disp);font-size:38px;color:var(--deep);margin:4px 0}
+.fact{background:#eef7fc;border-radius:16px;padding:12px;text-align:left;margin-top:12px;font-weight:700}
+.fact b{display:block;color:var(--sea);font-family:var(--disp);font-weight:400;font-size:17px}
+.word{background:#fff6df;border-radius:16px;padding:10px 12px;text-align:left;margin-top:8px;font-weight:700}
+.word strong{font-size:20px;color:var(--terra)}
+#confetti{position:fixed;inset:0;z-index:3200;pointer-events:none;width:100%;height:100%}
 </style>
 <div id="mg" class="ov" hidden role="dialog" aria-label="Mini game"><h2 id="mgTitle"></h2><div id="mgInfo"></div><div id="mgStage"></div><button class="btn sun" id="mgBtn">TAP!</button></div>
+<div id="reward" class="ov" hidden role="dialog" aria-label="Reward"><div class="box" id="rwBox"></div></div>
+<canvas id="confetti" hidden></canvas>
 
 <style>
 .full{position:fixed;inset:0;z-index:2400;background:var(--deep);display:grid;grid-template-rows:auto minmax(0,1fr) auto;color:#fff}
-.full .hdr{display:flex;align-items:center;gap:10px;padding:calc(var(--st) + 10px) 14px 8px}
-.full .hdr h2{font-size:24px;color:var(--sun);flex:1}
-.full .hdr .pill{background:rgba(255,255,255,.14);border-radius:12px;padding:5px 10px;font-weight:900;font-size:14px}
-.full .x{position:static;flex:none}
+.hdr{display:flex;align-items:center;gap:10px;padding:calc(var(--st) + 10px) 14px 8px}
+.hdr h2{font-size:24px;color:var(--sun);flex:1}
+.pill{background:rgba(255,255,255,.16);border-radius:12px;padding:5px 10px;font-weight:900;font-size:14px}
+.full .x,.hdr .x{position:static;flex:none}
 #gBody{display:grid;grid-template-rows:minmax(0,1fr) minmax(0,1fr);gap:8px;padding:0 10px}
 @media (orientation:landscape) and (min-width:700px){#gBody{grid-template-rows:none;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 #gPhoto{position:relative;border-radius:20px;overflow:hidden;background:#06283c}
@@ -258,38 +305,37 @@ input{font:16px Nunito,system-ui,sans-serif}
 .gpin{width:22px;height:22px;border-radius:50%;border:3px solid #fff;background:var(--c);transform:translate(-50%,-50%);box-shadow:0 2px 6px rgba(0,0,0,.4)}
 </style>
 <div id="guessOv" class="full" hidden role="dialog" aria-label="Guess the place">
-  <div><div class="hdr"><h2>Guess the place</h2><span class="pill" id="gRound">1 / 5</span><span class="pill" id="gTimer">30</span><span class="pill" id="gScore">0</span><button class="x" id="gX" aria-label="Quit"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div id="gScores"></div></div>
-  <div id="gBody"><div id="gPhoto"><img id="gImg" alt="Photo of a place in Cyprus"><div class="cap" id="gCap">Where in Cyprus is this?</div></div><div id="gMap"></div></div>
-  <div id="gFoot"><button class="btn hot" id="gGo" disabled>Drop a pin on the map</button></div>
+  <div><div class="hdr"><h2 data-t="guessT"></h2><span class="pill" id="gRound">1 / 5</span><span class="pill" id="gTimer">30</span><span class="pill" id="gScore">0</span><button class="x" id="gX" aria-label="Quit"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div id="gScores"></div></div>
+  <div id="gBody"><div id="gPhoto"><img id="gImg" alt=""><div class="cap" id="gCap"></div></div><div id="gMap"></div></div>
+  <div id="gFoot"><button class="btn hot" id="gGo" disabled></button></div>
 </div>
 
 <style>
-#raceOv{grid-template-rows:auto minmax(0,1fr) auto}
-#rMap{position:relative}
-#rMapEl{position:absolute;inset:0}
-#rStand{position:absolute;z-index:500;left:8px;bottom:26px;background:rgba(11,61,92,.85);border-radius:14px;padding:6px 10px;font-weight:800;font-size:13px;min-width:150px}
+#raceHud{position:fixed;inset:0;z-index:1500;pointer-events:none;color:#fff}
+#raceHud .hdr,#rHud,#rAlert{pointer-events:auto}
+#raceHud .hdr{background:linear-gradient(rgba(11,61,92,.92),rgba(11,61,92,0));padding-bottom:22px}
+#rStand{position:absolute;left:10px;top:calc(var(--st) + 66px);background:rgba(11,61,92,.85);border-radius:14px;padding:6px 10px;font-weight:800;font-size:13px;min-width:150px}
 #rStand div{display:flex;gap:6px;align-items:center}
 #rStand i{width:10px;height:10px;border-radius:50%;display:inline-block;border:1.5px solid #fff}
-#rAlert{position:absolute;z-index:520;left:50%;top:40%;transform:translate(-50%,-50%);background:var(--paper);color:var(--ink);border-radius:22px;padding:14px;width:min(320px,86%);text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.4)}
+#rAlert{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);background:var(--paper);color:var(--ink);border-radius:22px;padding:14px;width:min(320px,86%);text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.4)}
 #rAlert img{width:100%;height:130px;object-fit:cover;border-radius:14px;display:block;margin-bottom:8px}
-#rAlert b{font-family:'Lilita One';font-weight:400;font-size:22px;color:var(--terra);display:block}
-#rBig{position:absolute;z-index:510;left:0;right:0;top:30%;text-align:center;font-family:'Lilita One';font-size:84px;color:#fff;text-shadow:0 6px 0 rgba(0,0,0,.35);pointer-events:none}
-#rFog{position:absolute;inset:0;z-index:505;background:radial-gradient(circle at 50% 50%,rgba(240,244,246,.75),rgba(240,244,246,.98));pointer-events:none;transition:opacity .6s}
-#rHud{padding:10px 12px calc(var(--sb) + 12px);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:end;background:var(--deep)}
-#rHeat{height:14px;border-radius:7px;background:rgba(255,255,255,.15);overflow:hidden;position:relative}
+#rAlert b{font-family:var(--disp);font-weight:400;font-size:22px;color:var(--terra);display:block}
+#rAlert .meter{position:relative;left:0;right:0;bottom:0;margin:10px 0;background:#e9e2d2}
+#rBig{position:absolute;left:0;right:0;top:32%;text-align:center;font-family:var(--disp);font-size:84px;text-shadow:0 6px 0 rgba(0,0,0,.35)}
+#rHud{position:absolute;left:0;right:0;bottom:0;padding:16px 12px calc(var(--sb) + 14px);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:end;background:linear-gradient(rgba(11,61,92,0),rgba(11,61,92,.94) 40%)}
+#rHeat{height:14px;border-radius:7px;background:rgba(255,255,255,.18);overflow:hidden;position:relative}
 #rHeat::before{content:'';position:absolute;left:60%;width:30%;top:0;bottom:0;background:rgba(255,200,74,.35)}
 #rHeat i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#7bd88f,#ffc84a,#ff5a3a);width:0}
 #rInfo{font-weight:800;font-size:13px;margin:6px 0;min-height:1.3em}
-#rItems{display:flex;gap:8px}
-#rItems button{background:rgba(255,255,255,.14);border-radius:14px;padding:6px 10px;font-weight:900;font-size:13px;min-height:44px}
-#rGas{width:118px;height:118px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff7 0,#fff0 40%),var(--terra);font-family:'Lilita One';font-size:28px;box-shadow:0 8px 0 #9c3523;touch-action:none}
+#rItems button{background:rgba(255,255,255,.16);border-radius:14px;padding:6px 12px;font-weight:900;font-size:13px;min-height:44px;color:#fff}
+#rGas{width:120px;height:120px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff7 0,#fff0 40%),var(--terra);font-family:var(--disp);font-size:28px;color:#fff;box-shadow:0 8px 0 #9c3523;touch-action:none}
 #rGas.pop{transform:translateY(5px);box-shadow:0 3px 0 #9c3523}
 #rGas:disabled{opacity:.5}
 </style>
-<div id="raceOv" class="full" hidden role="dialog" aria-label="Road trip race">
-  <div class="hdr"><h2 id="rTitle">Road trip race</h2><span class="pill" id="rPos">1st</span><button class="x" id="rX" aria-label="Quit race"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-  <div id="rMap"><div id="rMapEl"></div><div id="rStand"></div><div id="rBig"></div><div id="rFog" hidden></div><div id="rAlert" hidden></div></div>
-  <div id="rHud"><div><div id="rHeat"><i></i></div><div id="rInfo">Tap GAS in a steady rhythm. Too fast and the engine overheats; the gold zone gives a turbo.</div><div id="rItems"></div></div><button id="rGas" disabled>GAS</button></div>
+<div id="raceHud" hidden role="dialog" aria-label="Road trip race">
+  <div class="hdr"><h2 id="rTitle"></h2><span class="pill" id="rPos">1st</span><button class="x" id="rX" aria-label="Quit race"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div id="rStand"></div><div id="rBig"></div><div id="rAlert" hidden></div>
+  <div id="rHud"><div><div id="rHeat"><i></i></div><div id="rInfo"></div><div id="rItems"></div></div><button id="rGas" disabled>GAS</button></div>
 </div>
 
 <style>
@@ -297,53 +343,36 @@ input{font:16px Nunito,system-ui,sans-serif}
 #dTop{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center;padding:0 14px 8px;text-align:center}
 #dTop svg{width:56px;height:35px}
 #dTop b{display:block;font-weight:900}
-#dTop .sc{font-family:'Lilita One';font-size:36px;color:var(--sun)}
+#dTop .sc{font-family:var(--disp);font-size:36px;color:var(--sun)}
 #dStage{position:relative;margin:0 10px;border-radius:20px;overflow:hidden;background:#06283c;display:flex;flex-direction:column}
-#dQ{padding:14px;text-align:center;font-family:'Lilita One';font-size:24px}
+#dQ{padding:14px;text-align:center;font-family:var(--disp);font-size:24px}
 #dMap{flex:1}
 #dOpts{display:grid;gap:10px;padding:14px}
 #dOpts button{background:#fff;color:var(--ink);border-radius:18px;padding:14px;font-weight:900;font-size:19px;min-height:64px}
 #dOpts button.ok{background:#bfe6a8}#dOpts button.no{background:#f6b6a6}
-#dTap{width:min(56vw,52vh,260px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff7 0,#fff0 40%),var(--terra);font-family:'Lilita One';font-size:44px;box-shadow:0 10px 0 #9c3523;margin:auto;touch-action:none}
+#dTap{width:min(56vw,52vh,260px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff7 0,#fff0 40%),var(--terra);font-family:var(--disp);font-size:44px;color:#fff;box-shadow:0 10px 0 #9c3523;margin:auto;touch-action:none}
 #dTap.pop{transform:scale(.95)}
 #dFoot{padding:10px 14px calc(var(--sb) + 12px);display:flex;gap:10px;align-items:center;font-weight:800}
 #dFoot .btn{flex:1;min-height:54px}
 </style>
 <div id="duelOv" class="full" hidden role="dialog" aria-label="Duel">
-  <div><div class="hdr"><h2 id="dTitle">Duel</h2><span class="pill" id="dRound">Round 1 / 3</span><span class="pill" id="dTimer"></span><button class="x" id="dX" aria-label="Leave duel"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-  <div id="dTop"><div><span id="dMeCar"></span><b id="dMeN">You</b></div><div class="sc"><span id="dMeS">0</span> : <span id="dOpS">0</span></div><div><span id="dOpCar"></span><b id="dOpN">Rival</b></div></div></div>
+  <div><div class="hdr"><h2 id="dTitle"></h2><span class="pill" id="dRound"></span><span class="pill" id="dTimer"></span><button class="x" id="dX" aria-label="Leave duel"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div id="dTop"><div><span id="dMeCar"></span><b id="dMeN"></b></div><div class="sc"><span id="dMeS">0</span> : <span id="dOpS">0</span></div><div><span id="dOpCar"></span><b id="dOpN"></b></div></div></div>
   <div id="dStage"></div>
   <div id="dFoot"><span id="dMsg"></span></div>
 </div>
 
 <style>
-.tabsm{display:flex;gap:6px;margin:10px 0;overflow-x:auto}
-.tabsm button{flex:none;border-radius:12px;padding:8px 12px;font-weight:900;background:#f1eadc;min-height:42px}
-.tabsm button.sel{background:var(--deep);color:#fff}
-.rk{font-family:'Lilita One';font-size:20px;color:var(--mute);width:1.6em;text-align:center}
-.lbr{display:grid;grid-template-columns:2em 44px minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 2px;border-bottom:1px solid var(--line)}
-.lbr svg{width:44px;height:28px}
-.lbr.me{background:#fff6df;border-radius:12px}
-.lbr .v{font-family:'Lilita One';font-size:20px;color:var(--terra);text-align:right}
-.lbr small{display:block;color:var(--mute);font-weight:700;font-size:12px}
-.stamps{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
-.stamp{border:2px dashed var(--c);border-radius:14px;padding:8px 6px;text-align:center;font-size:12px;font-weight:900;transform:rotate(-2deg);background:#fff}
-.stamp:nth-child(2n){transform:rotate(2deg)}
-.stamp i{width:34px;height:34px;border-radius:50%;background:var(--c);display:grid;place-items:center;margin:0 auto 4px}
-.stamp i svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.code{font-family:'Lilita One';font-size:34px;letter-spacing:.08em;color:var(--terra);text-align:center;margin:8px 0}
-</style>
-<div id="modal" class="ov" hidden role="dialog"><div class="box"><button class="x" id="mX" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div id="mBody"></div></div></div>
-
-<style>
-#toasts{position:fixed;z-index:3000;left:50%;transform:translateX(-50%);top:calc(var(--st) + 66px);width:min(440px,calc(100% - 20px));display:flex;flex-direction:column;gap:6px;pointer-events:none}
+#toasts{position:fixed;z-index:3000;left:50%;transform:translateX(-50%);top:calc(var(--st) + 70px);width:min(440px,calc(100% - 20px));display:flex;flex-direction:column;gap:6px;pointer-events:none}
 .toast{background:rgba(11,61,92,.96);color:#fff;border-left:6px solid var(--c,#ffc84a);border-radius:14px;padding:9px 12px;font-weight:800;font-size:15px;box-shadow:0 6px 18px rgba(0,0,0,.3);animation:tin .25s ease-out;pointer-events:auto}
-.toast button{margin-left:8px;background:var(--sun);color:var(--ink);border-radius:10px;padding:4px 10px;font-weight:900}
+.toast button{margin-left:8px;background:var(--sun);color:var(--ink);border-radius:10px;padding:4px 10px;font-weight:900;min-height:32px}
 @keyframes tin{from{transform:translateY(-10px);opacity:0}}
 .toast.out{opacity:0;transition:opacity .4s}
 </style>
+<div id="modal" class="ov" hidden role="dialog"><div class="box"><button class="x" id="mX" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div id="mBody"></div></div></div>
 <div id="toasts" aria-live="polite"></div>
 
+<script src="https://unpkg.com/maplibre-gl@5.24.1/dist/maplibre-gl.js"></script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://unpkg.com/mqtt@5.17.0/dist/mqtt.min.js"></script>
 <script type="module" src="js/app.js"></script>
