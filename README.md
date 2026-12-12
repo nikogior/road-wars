@@ -1,29 +1,30 @@
-# Road Wars to Troodos
+# Cyprus Quest
 
-A live GPS battle game for a convoy of cars. Every car is a team. **Passengers play; drivers never touch the phone.** The driver is the captain and shouts which car to hit and when to raise the shield.
+Discover Cyprus in a game. Drive a little virtual car around the island, check in at real castles, monasteries, beaches, mountain villages, tavernas and cafés, collect passport stamps, finish quests, and challenge other players. No GPS needed: everything happens on the map.
 
-Play: **https://nikogior.github.io/road-wars/** (once GitHub Pages is on).
+Play: **https://nikogior.github.io/road-wars/** (once GitHub Pages is on for this repository)
 
-## How to play
-1. Open the link on each passenger's phone and allow location.
-2. Everyone types the **same room code**. Tap **Invite** to share a link that already has it.
-3. Pick your car, or make a new one with a name and colour, and tick "I'm a passenger".
-4. Pass a checkpoint and your car claims it: +100 points, 2 weapons, and a **10-second tap duel** against another car.
-5. Use your weapons:
-   - **Goat stampede**: the target car has to tap every goat away.
-   - **Mountain fog**: they rub the screen to wipe it.
-   - **Flat tyre**: they pump it 16 times.
-   - **Shield**: blocks attacks on your whole car for 45 seconds.
-6. At the end, tap **Stats › Copy trip report** and paste it into the [Hall of Fame](https://claude.ai/artifact/8ztHaE88WocZp6aWd7yTwy) to keep the leaderboard.
-
-Nothing in the game rewards driving faster. Every car gets the same points at a checkpoint, whenever it arrives.
-
-## Phones and tablets
-- Works on any phone or tablet in portrait or landscape, iPhone or Android, with a current browser.
-- **iPhone:** allow location under Settings › Privacy & Security › Location Services › Safari Websites. If you hear no music, flip the silent switch off. Keep the screen on: the game asks for a wake lock, or set Auto-Lock to Never for the trip.
-- **Android:** allow location from the lock icon next to the address.
+## What's in it
+- **Explore:** more than 70 hand-picked highlights across the whole island, plus live restaurants, cafés, bakeries, wineries, beaches, viewpoints, museums and sights from OpenStreetMap. Zoom in to load them. Photos and short descriptions come live from Wikipedia.
+- **Drive and check in:** driving uses fuel, which refills over time and with a coffee stop. Each check-in is a mini-game:
+  - **Meze rush** at restaurants: tap the Cypriot dishes and learn what they are.
+  - **Cypriot coffee** at cafés.
+  - **Snap the perfect photo** at sights.
+- **Quests and passport:** 12 quests such as Castle hunter, Meze marathon and Island explorer, with stamps in 8 regions. XP and levels.
+- **Guess the place:** you see a real photo and pin where it is in Cyprus. Play solo or with friends in a room.
+- **Road trip race:** race between two towns. Tap GAS in rhythm, honk at goats, brake on hairpins, snap the sights you pass, and throw goats or oil at the leader. Play against 3 bots or against friends.
+- **Duels:** 1v1, best of 3. Pin a place on the map, then a compass clash ("which is further north?"), then a tap duel. Play against anyone online, or practise against Goat Bot.
+- **Live:** other players' cars appear on the map. There's a public leaderboard (XP, stamps, duel wins, best guess, race wins), and friend rooms you join with a code or link.
+- Works on phones, tablets and desktop browsers. Music and sound are made in the browser.
 
 ## How it works
-- One static `index.html`, with no build step: Leaflet for the map (OpenTopoMap tiles) and mqtt.js for live updates through the public HiveMQ broker.
-- **Privacy:** positions travel through a public server, so anyone who knows your room code can see the cars. Use a hard-to-guess code and close the page to stop sharing.
-- Design notes and backlog live in the Claude project "No Name Game Cause We Don't Know Yet".
+- A static site with no build step: `index.html` and `js/` (`app.js`, `data.js`, `net.js`, `sound.js`).
+- Map: Leaflet with CARTO Voyager or OpenTopoMap tiles. Places come from the OpenStreetMap Overpass API, cached for 12 hours per area, and from the Wikipedia API.
+- Multiplayer and leaderboard use a public MQTT broker (HiveMQ) over secure websockets. Topics: `cyq/v1/…`. The leaderboard is kept as retained messages.
+- Data attributions: © OpenStreetMap contributors, © CARTO, OpenTopoMap (CC-BY-SA), and Wikipedia (CC BY-SA).
+
+## Known limits (backlog)
+- The leaderboard lives on a free public server. It can be reset, and scores are not verified. A real backend (e.g. Supabase or Firebase) with accounts would fix both.
+- Cars drive straight between places, not along real roads. A routing service would add real roads.
+- Star ratings and reviews would need a paid source such as Google Places, with its key kept on a server.
+- More countries later: the place list, regions and quests in `js/data.js` are the parts to copy per country.
