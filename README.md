@@ -19,9 +19,9 @@ Play: **https://nikogior.github.io/road-wars/** (once GitHub Pages is on for thi
 
 ## How it works
 - A static site with no build step: `index.html` and `js/` (`app.js`, `data.js`, `net.js`, `sound.js`).
-- Map: Leaflet with CARTO Voyager or OpenTopoMap tiles. Places come from the OpenStreetMap Overpass API, cached for 12 hours per area, and from the Wikipedia API.
+- Map: Leaflet with OpenStreetMap, OpenTopoMap (terrain) and Esri World Imagery (satellite) tiles; no API keys needed. Guess and duel maps use satellite imagery without labels, so the answer is never written on the map. Places come from the OpenStreetMap Overpass API, cached for 12 hours per area, and from the Wikipedia API.
 - Multiplayer and leaderboard use a public MQTT broker (HiveMQ) over secure websockets. Topics: `cyq/v1/…`. The leaderboard is kept as retained messages.
-- Data attributions: © OpenStreetMap contributors, © CARTO, OpenTopoMap (CC-BY-SA), and Wikipedia (CC BY-SA).
+- Data attributions: © OpenStreetMap contributors, OpenTopoMap (CC-BY-SA), Esri World Imagery (Esri, Maxar, Earthstar Geographics), and Wikipedia (CC BY-SA).
 
 ## Known limits (backlog)
 - The leaderboard lives on a free public server. It can be reset, and scores are not verified. A real backend (e.g. Supabase or Firebase) with accounts would fix both.

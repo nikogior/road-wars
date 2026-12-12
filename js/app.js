@@ -86,11 +86,17 @@ let hidden = new Set(store.get('hide', []));
 
 /* ================= map ================= */
 const map = L.map('map', { zoomControl: false, minZoom: 8, maxBounds: [[34.0, 31.5], [36.2, 35.3]], maxBoundsViscosity: .7, worldCopyJump: false }).setView([P.lat, P.lng], 10);
+const OSM_ATTR = '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
+const ESRI_ATTR = 'Imagery © Esri, Maxar, Earthstar Geographics, and the GIS User Community';
+const osmLayer0 = o => L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: OSM_ATTR, ...o });
+const satLayer = o => L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 18, attribution: ESRI_ATTR, ...o });
 const TILES = {
-  street: L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', { subdomains: 'abcd', maxZoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors © CARTO' }),
-  terrain: L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', { subdomains: 'abc', maxZoom: 17, attribution: '© OpenStreetMap contributors, SRTM · © OpenTopoMap (CC-BY-SA)' }),
+  street: osmLayer0(),
+  terrain: L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', { subdomains: 'abc', maxZoom: 17, attribution: OSM_ATTR + ', SRTM · © OpenTopoMap (CC-BY-SA)' }),
+  satellite: satLayer(),
 };
-let tileKey = store.get('tiles', 'street'); TILES[tileKey].addTo(map);
+const TILE_NEXT = { street: ['terrain', 'Terrain'], terrain: ['satellite', 'Satellite'], satellite: ['street', 'Streets'] };
+let tileKey = store.get('tiles', 'street'); if (!TILES[tileKey]) tileKey = 'street'; TILES[tileKey].addTo(map);
 function setTiles(k) { if (k === tileKey) return; map.removeLayer(TILES[tileKey]); TILES[k].addTo(map); tileKey = k; store.set('tiles', k); }
 const curLayer = L.layerGroup().addTo(map), osmLayer = L.layerGroup(), ghostLayer = L.layerGroup().addTo(map);
 const markers = new Map();
@@ -263,13 +269,13 @@ function renderSheet() {
   if (curTab === 'explore') {
     const list = nearList(); const bk = P.bucket.map(id => placesById.get(id)).filter(Boolean);
     b.innerHTML = `<div class="sh"><h2>${esc(reg ? reg.n : 'Cyprus')}</h2><p class="sub">${near.p ? (near.d < .6 ? `Parked at ${esc(near.p.n)}` : `Near ${esc(near.p.n)}`) : ''} · ${Object.keys(P.stamps).length} stamps · zoom in to load live restaurants, cafés and beaches</p>
-    <div class="search"><input id="sQ" type="search" placeholder="Search places, food, beaches…" value="${esc(searchQ)}" aria-label="Search places"><button class="btn ghost" id="sMap" aria-label="Switch map style">${tileKey === 'street' ? 'Terrain' : 'Streets'}</button></div>
+    <div class="search"><input id="sQ" type="search" placeholder="Search places, food, beaches…" value="${esc(searchQ)}" aria-label="Search places"><button class="btn ghost" id="sMap" aria-label="Switch map style">${TILE_NEXT[tileKey][1]}</button></div>
     <div class="cats">${Object.entries(CATS).map(([k, c]) => `<button data-c="${k}" class="${hidden.has(k) ? 'off' : ''}" aria-pressed="${!hidden.has(k)}"><i style="--c:${c.c}">${glyph(k)}</i>${esc(c.l.split(' ')[0])}</button>`).join('')}</div>
     ${bk.length ? `<div class="hd">Your list</div>${bk.slice(0, 6).map(p => liRow(p, dist(P.lat, P.lng, p.lat, p.lng))).join('')}` : ''}
     <div class="hd">${searchQ ? 'Results' : 'Nearby'}</div>${list.length ? list.map(x => liRow(x.p, x.d)).join('') : '<p class="note">Nothing found. Try another word, or zoom into a town to load live places.</p>'}
     <p class="note" style="margin-top:12px">Places from OpenStreetMap${updatedAt ? `, updated ${esc(new Date(updatedAt.replace('Z', ':00Z')).toLocaleDateString())}` : ''}. Photos and text from Wikipedia.</p></div>`;
     const qi = $('#sQ'); qi.oninput = () => { searchQ = qi.value; clearTimeout(qi._t); qi._t = setTimeout(() => { renderSheet(); const n = $('#sQ'); n.focus(); n.setSelectionRange(n.value.length, n.value.length); }, 250); };
-    $('#sMap').onclick = () => { setTiles(tileKey === 'street' ? 'terrain' : 'street'); renderSheet(); };
+    $('#sMap').onclick = () => { setTiles(TILE_NEXT[tileKey][0]); renderSheet(); };
     b.querySelectorAll('.cats button').forEach(x => x.onclick = () => { const k = x.dataset.c; hidden.has(k) ? hidden.delete(k) : hidden.add(k); store.set('hide', [...hidden]); applyFilter(); renderSheet(); });
   } else if (curTab === 'guess') {
     b.innerHTML = `<div class="sh"><h2>Guess the place</h2><p class="sub">A photo of a real place in Cyprus appears. Drop a pin where you think it is. 5 rounds, up to 1000 points each. Best: ${P.st.gb}</p>
@@ -380,7 +386,7 @@ const busy = () => !$('#guessOv').hidden || !$('#raceOv').hidden || !$('#duelOv'
 
 /* ================= Guess the place ================= */
 let G = null, gmap = null;
-function ensureGmap() { if (gmap) { setTimeout(() => gmap.invalidateSize(), 50); return; } gmap = L.map('gMap', { zoomControl: false, attributionControl: true, minZoom: 7 }); L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager_nolabels/{z}/{x}/{y}{r}.png', { subdomains: 'abcd', maxZoom: 16, attribution: '© OpenStreetMap contributors © CARTO' }).addTo(gmap); gmap.on('click', e => { if (G && G.open) setGuess(e.latlng); }); }
+function ensureGmap() { if (gmap) { setTimeout(() => gmap.invalidateSize(), 50); return; } gmap = L.map('gMap', { zoomControl: false, attributionControl: true, minZoom: 7 }); satLayer({ maxZoom: 16 }).addTo(gmap); gmap.on('click', e => { if (G && G.open) setGuess(e.latlng); }); }
 async function startGuess({ seed, room = false, gid = null }) {
   if (G) return; Snd.init(); act = 'guessing'; presence();
   const r = rng(seed); const pool = shuffle(r, PLACES.filter(p => !p.nophoto)).slice(0, 9);
@@ -449,7 +455,7 @@ async function startRace({ seed, bots = false, room = false, race = null }) {
   R = { rt, info, room, race, prog: 0, heat: 0, stall: 0, block: null, fin: 0, t0: 0, started: false, done: false, items: { goat: 1, oil: 1 }, nextHaz: 0, snapped: new Set(), passedWp: new Set(), bots: bots ? BOTS.map(([n, c], i) => ({ id: 'bot' + i, n, cc: c, prog: 0, v: 1 / (58 + i * 5 + Math.random() * 6), slow: 0, fin: 0 })) : [], mk: new Map(), others: new Map() };
   raceState = room ? { race, p: 0, fin: 0 } : null;
   $('#raceOv').hidden = false; $('#rTitle').textContent = `${rt.a.n} → ${rt.b.n}`;
-  if (!rmap) { rmap = L.map('rMapEl', { zoomControl: false, attributionControl: true }); L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', { subdomains: 'abcd', maxZoom: 16, attribution: '© OpenStreetMap contributors © CARTO' }).addTo(rmap); }
+  if (!rmap) { rmap = L.map('rMapEl', { zoomControl: false, attributionControl: true }); osmLayer0({ maxZoom: 16 }).addTo(rmap); }
   R.layer = L.layerGroup().addTo(rmap);
   L.polyline(rt.pts, { color: '#6d6258', weight: 12, opacity: .85, lineCap: 'round', lineJoin: 'round' }).addTo(R.layer);
   L.polyline(rt.pts, { color: '#fff6d8', weight: 2, dashArray: '8 10' }).addTo(R.layer);
@@ -578,7 +584,7 @@ function roundPin() {
   return new Promise(res => {
     const p = D.pinP; const st = $('#dStage'); st.innerHTML = `<div id="dQ">Pin <span style="color:var(--sun)">${esc(p.n)}</span> on the map</div><div id="dMap"></div>`; $('#dMsg').textContent = 'Tap the map, then lock it in.';
     $('#dFoot').innerHTML = '<span id="dMsg" style="flex:1">Tap the map, then lock it in.</span><button class="btn hot" id="dLock" disabled>Lock in</button>';
-    if (dmap) { dmap.remove(); dmap = null; } dmap = L.map('dMap', { zoomControl: false, attributionControl: true, minZoom: 7 }); L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager_nolabels/{z}/{x}/{y}{r}.png', { subdomains: 'abcd', maxZoom: 15, attribution: '© OpenStreetMap contributors © CARTO' }).addTo(dmap); dmap.fitBounds([[CYPRUS.s, CYPRUS.w], [CYPRUS.n, CYPRUS.e]]);
+    if (dmap) { dmap.remove(); dmap = null; } dmap = L.map('dMap', { zoomControl: false, attributionControl: true, minZoom: 7 }); satLayer({ maxZoom: 15 }).addTo(dmap); dmap.fitBounds([[CYPRUS.s, CYPRUS.w], [CYPRUS.n, CYPRUS.e]]);
     let mk = null, pickLL = null, done = false; const t0 = Date.now();
     dmap.on('click', e => { if (done) return; pickLL = e.latlng; if (!mk) mk = L.marker(pickLL, { icon: L.divIcon({ className: '', iconSize: [0, 0], html: `<div class="gpin" style="--c:${P.cc}"></div>` }) }).addTo(dmap); else mk.setLatLng(pickLL); $('#dLock').disabled = false; Snd.sfx('tap'); });
     const fin = () => { if (done) return; done = true; stop(); const d = pickLL ? dist(pickLL.lat, pickLL.lng, p.lat, p.lng) : 999; L.marker([p.lat, p.lng], { icon: L.divIcon({ className: '', iconSize: [0, 0], html: '<div class="gpin" style="--c:#2fbf71"></div>' }) }).addTo(dmap); if (pickLL) L.polyline([pickLL, [p.lat, p.lng]], { color: '#d8553a', dashArray: '6 8' }).addTo(dmap); $('#dFoot').innerHTML = '<span id="dMsg" style="flex:1"></span>'; res({ v: +d.toFixed(2), ms: Date.now() - t0 }); };
