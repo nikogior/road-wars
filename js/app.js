@@ -203,7 +203,7 @@ async function driveTo(p) {
   map.flyTo({ center: from, zoom, pitch: 64, bearing: b, duration: 1300, essential: true }); await sleep(1350);
   const passed = new Set(); const t0 = performance.now(); let lastEng = 0;
   await new Promise(res => { const step = now => { const k = Math.min(1, (now - t0) / dur), e = k < .5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2; const lng = from[0] + (to[0] - from[0]) * e, lat = from[1] + (to[1] - from[1]) * e; meMk.setLngLat([lng, lat]); map.jumpTo({ center: [lng, lat] }); $('#drBar').style.width = k * 100 + '%';
-    if (now - lastEng > 260) { lastEng = now; Snd.sfx('engine'); }
+    if (now - lastEng > 420) { lastEng = now; Snd.sfx('engine'); }
     if (!passed.size && k > .15 && k < .85) for (const q of PLACES) { if (q.id === p.id || passed.has(q.id) || P.seen[q.id] || P.stamps[q.id]) continue; if (dist(lat, lng, q.lat, q.lng) < 2.5) { passed.add(q.id); P.seen[q.id] = 1; toast(t('passing', { n: nm(q) }), cat(q.c).c, [{ label: t('look'), fn: () => openCard(q.id) }]); Snd.sfx('ding'); break; } }
     if (k < 1) requestAnimationFrame(step); else res(); }; requestAnimationFrame(step); });
   P.lat = p.lat; P.lng = p.lng; P.st.km += d; saveP(); driving = false; $('#drive').hidden = true; $('#sheet').hidden = false;
@@ -727,7 +727,7 @@ let obCol = P.cc, obTown = 'nicosia', orbit = false;
 function orbitLoop() { if (!orbit) return; map.setBearing(map.getBearing() + .04); requestAnimationFrame(orbitLoop); }
 function openOnboard() {
   $('#onboard').hidden = false; $('#obName').value = P.n; obCol = P.cc; applyStatic(); Snd.sfx('open');
-  if (!P.n) { orbit = true; requestAnimationFrame(orbitLoop); }
+  if (!P.n) { orbit = true; if (innerWidth < 900) map.easeTo({ padding: { top: 70, bottom: Math.round(innerHeight * .56), left: 0, right: 0 }, zoom: 7.9, duration: 0 }); requestAnimationFrame(orbitLoop); }
   const renderOb = () => {
     document.querySelectorAll('#obLang button').forEach(b => b.classList.toggle('sel', b.dataset.l === lang));
     $('#obSw').innerHTML = COLORS.map(c => `<button data-c="${c}" class="${c === obCol ? 'sel' : ''}" style="background:${c}" aria-label="${c}"></button>`).join('');
@@ -737,11 +737,11 @@ function openOnboard() {
   renderOb(); $('#obName').oninput = renderOb;
   $('#obLang').onclick = e => { const b = e.target.closest('button'); if (b) { changeLang(b.dataset.l); renderOb(); } };
   $('#obSw').onclick = e => { const b = e.target.closest('button'); if (b) { obCol = b.dataset.c; Snd.sfx('click'); renderOb(); } };
-  $('#obTown').onclick = e => { const b = e.target.closest('button'); if (b) { obTown = b.dataset.t; Snd.sfx('click'); renderOb(); const tw = placesById.get(obTown); map.easeTo({ center: [tw.lng, tw.lat], zoom: 9.5, duration: 1200 }); } };
+  $('#obTown').onclick = e => { const b = e.target.closest('button'); if (b) { obTown = b.dataset.t; Snd.sfx('click'); renderOb(); const tw = placesById.get(obTown); map.easeTo({ center: [tw.lng, tw.lat], zoom: innerWidth < 900 ? 9 : 9.5, duration: 1200 }); } };
   $('#obGo').onclick = async () => {
     const first = !P.n; P.n = str($('#obName').value, 16); P.cc = obCol; if (first) { const tw = placesById.get(obTown); P.lat = tw.lat; P.lng = tw.lng; P.stamps = {}; }
     saveP(); $('#onboard').hidden = true; orbit = false; Snd.init(); Snd.resume(); hud(); drawMe(); meMk.setLngLat([P.lng, P.lat]); presence(); pushBoard(); updateAmbient();
-    if (first) { Snd.sfx('start'); map.flyTo({ center: [P.lng, P.lat], zoom: 13.8, pitch: 62, bearing: -20, duration: 4200, essential: true, curve: 1.6 }); loadAround(P.lat, P.lng); setTimeout(() => toast(t('welcome', { n: P.n }), P.cc, null, 6000), 3000); }
+    if (first) { Snd.sfx('start'); map.flyTo({ center: [P.lng, P.lat], zoom: 13.8, pitch: 62, bearing: -20, duration: 4200, essential: true, curve: 1.6, padding: { top: 0, bottom: 0, left: 0, right: 0 } }); loadAround(P.lat, P.lng); setTimeout(() => toast(t('welcome', { n: P.n }), P.cc, null, 6000), 3000); }
     renderSheet(); if (pendingRoom || net.room) openRoom();
   };
 }
