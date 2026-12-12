@@ -1,4 +1,4 @@
-import { PLACES, REGIONS, CATS, QUESTS, CYPRUS, TOWNS, dist, regionOf, wikiInfo, wikiOne, osmTile, rng, pick, shuffle } from './data.js';
+import { PLACES, REGIONS, CATS, QUESTS, CYPRUS, TOWNS, dist, regionOf, wikiInfo, wikiOne, osmTile, placesUpdated, rng, pick, shuffle } from './data.js';
 import { Net, okId, rid } from './net.js';
 import { Snd } from './sound.js';
 
@@ -266,7 +266,8 @@ function renderSheet() {
     <div class="search"><input id="sQ" type="search" placeholder="Search places, food, beaches…" value="${esc(searchQ)}" aria-label="Search places"><button class="btn ghost" id="sMap" aria-label="Switch map style">${tileKey === 'street' ? 'Terrain' : 'Streets'}</button></div>
     <div class="cats">${Object.entries(CATS).map(([k, c]) => `<button data-c="${k}" class="${hidden.has(k) ? 'off' : ''}" aria-pressed="${!hidden.has(k)}"><i style="--c:${c.c}">${glyph(k)}</i>${esc(c.l.split(' ')[0])}</button>`).join('')}</div>
     ${bk.length ? `<div class="hd">Your list</div>${bk.slice(0, 6).map(p => liRow(p, dist(P.lat, P.lng, p.lat, p.lng))).join('')}` : ''}
-    <div class="hd">${searchQ ? 'Results' : 'Nearby'}</div>${list.length ? list.map(x => liRow(x.p, x.d)).join('') : '<p class="note">Nothing found. Try another word, or zoom into a town to load live places.</p>'}</div>`;
+    <div class="hd">${searchQ ? 'Results' : 'Nearby'}</div>${list.length ? list.map(x => liRow(x.p, x.d)).join('') : '<p class="note">Nothing found. Try another word, or zoom into a town to load live places.</p>'}
+    <p class="note" style="margin-top:12px">Places from OpenStreetMap${updatedAt ? `, updated ${esc(new Date(updatedAt.replace('Z', ':00Z')).toLocaleDateString())}` : ''}. Photos and text from Wikipedia.</p></div>`;
     const qi = $('#sQ'); qi.oninput = () => { searchQ = qi.value; clearTimeout(qi._t); qi._t = setTimeout(() => { renderSheet(); const n = $('#sQ'); n.focus(); n.setSelectionRange(n.value.length, n.value.length); }, 250); };
     $('#sMap').onclick = () => { setTiles(tileKey === 'street' ? 'terrain' : 'street'); renderSheet(); };
     b.querySelectorAll('.cats button').forEach(x => x.onclick = () => { const k = x.dataset.c; hidden.has(k) ? hidden.delete(k) : hidden.add(k); store.set('hide', [...hidden]); applyFilter(); renderSheet(); });
@@ -622,6 +623,7 @@ function openOnboard() {
 }
 
 /* ================= start ================= */
+let updatedAt = null; placesUpdated().then(d => { updatedAt = d; if (curTab === 'explore') renderSheet(); });
 hud(); drawMe(); zoomUI(); renderSheet(); musicBtn();
 const hashRoom = new URLSearchParams(location.hash.slice(1)).get('room'); if (hashRoom) pendingRoom = hashRoom.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 8);
 net.connect();

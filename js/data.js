@@ -178,8 +178,19 @@ function osmCat(t) {
   return null;
 }
 function clean(s, n) { return typeof s === 'string' ? s.replace(/[\u0000-\u001f]/g, '').slice(0, n) : ''; }
-// Load places for one 0.1° tile. Cached for 12 h, so data stays current with OpenStreetMap.
+// Daily snapshot of every place in Cyprus, saved into this site by .github/workflows/places.yml.
+let idxP = null;
+function snapIndex() { return idxP ||= fetch('data/osm/index.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null); }
+export async function placesUpdated() { const i = await snapIndex(); return i && i.updated ? i.updated : null; }
+// Load places for one 0.1° tile: from the daily snapshot first, live from Overpass if there is none yet.
 export async function osmTile(ty, tx) {
+  const k = `${ty}_${tx}`;
+  if (mem.has('snap_' + k)) return mem.get('snap_' + k);
+  const idx = await snapIndex();
+  if (idx && idx.tiles) {
+    if (!idx.tiles[k]) { mem.set('snap_' + k, []); return []; }
+    try { const r = await fetch(`data/osm/${k}.json?v=${encodeURIComponent(idx.updated)}`); if (r.ok) { const out = await r.json(); mem.set('snap_' + k, out); return out; } } catch (e) {}
+  }
   const key = `osm_${ty}_${tx}`, hit = cget(key, 12 * 36e5); if (hit) return hit;
   const s = (ty / 10).toFixed(1), w = (tx / 10).toFixed(1), n = ((ty + 1) / 10).toFixed(1), e = ((tx + 1) / 10).toFixed(1), bb = `(${s},${w},${n},${e})`;
   const q = `[out:json][timeout:25];(nwr["amenity"~"^(restaurant|cafe)$"]["name"]${bb};nwr["shop"="bakery"]["name"]${bb};nwr["craft"="winery"]["name"]${bb};nwr["natural"="beach"]["name"]${bb};nwr["historic"~"^(castle|archaeological_site|monastery|ruins)$"]["name"]${bb};nwr["tourism"~"^(museum|viewpoint|attraction)$"]["name"]${bb};nwr["waterway"="waterfall"]["name"]${bb};nwr["natural"="peak"]["name"]${bb};);out center tags 500;`;
