@@ -34,6 +34,8 @@ let gradN = 0;
 const flatCar = c => { const id = 'cg' + (++gradN); return `<svg viewBox="0 0 40 72" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".3"/><stop offset=".28" stop-color="#fff" stop-opacity=".22"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".32"/></linearGradient></defs><rect x="2" y="12" width="5" height="10" rx="2" fill="#111"/><rect x="33" y="12" width="5" height="10" rx="2" fill="#111"/><rect x="2" y="50" width="5" height="11" rx="2" fill="#111"/><rect x="33" y="50" width="5" height="11" rx="2" fill="#111"/><rect x="4" y="3" width="32" height="66" rx="13" fill="${c}" stroke="#151515" stroke-width="1.4"/><rect x="4" y="3" width="32" height="66" rx="13" fill="url(#${id})"/><path d="M9 23Q20 17 31 23L29 32Q20 29 11 32Z" fill="#203a4d"/><path d="M10.5 33Q20 31 29.5 33V49Q20 51 10.5 49Z" fill="rgba(0,0,0,.1)" stroke="rgba(0,0,0,.25)" stroke-width=".8"/><path d="M11 51Q20 54 29 51L30 58Q20 61 10 58Z" fill="#203a4d"/><rect x="8" y="5" width="7" height="3" rx="1.5" fill="#fff8c8"/><rect x="25" y="5" width="7" height="3" rx="1.5" fill="#fff8c8"/><rect x="8" y="65" width="7" height="2.5" rx="1.2" fill="#e8382f"/><rect x="25" y="65" width="7" height="2.5" rx="1.2" fill="#e8382f"/><rect x="1" y="25" width="4" height="3" rx="1" fill="${c}" stroke="#151515" stroke-width=".8"/><rect x="35" y="25" width="4" height="3" rx="1" fill="${c}" stroke="#151515" stroke-width=".8"/></svg>`; };
 const glyph = c => `<svg viewBox="0 0 24 24" aria-hidden="true">${cat(c).g}</svg>`;
 const GOAT = `<svg viewBox="0 0 120 96" aria-hidden="true"><ellipse cx="60" cy="90" rx="38" ry="5" fill="rgba(0,0,0,.22)"/><g stroke="#3b2f25" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><rect x="34" y="58" width="8" height="28" rx="3" fill="#e9e2d2"/><rect x="47" y="58" width="8" height="28" rx="3" fill="#f6f1e6"/><rect x="70" y="58" width="8" height="28" rx="3" fill="#e9e2d2"/><rect x="82" y="58" width="8" height="28" rx="3" fill="#f6f1e6"/><path d="M28 46Q26 30 44 30H80Q92 30 92 44V54Q92 64 80 64H40Q28 64 28 54Z" fill="#f6f1e6"/><path d="M84 34Q88 14 102 16Q114 18 111 32Q108 42 96 42Z" fill="#f6f1e6"/><path d="M96 18Q92 4 82 6M102 17Q104 3 96 0" fill="none" stroke="#8a6d4d" stroke-width="4"/></g><circle cx="102" cy="26" r="3" fill="#3b2f25"/></svg>`;
+const FUEL = '<svg class="fi" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v16M3 21h13M15 9h2a2 2 0 0 1 2 2v6a1.5 1.5 0 0 0 3 0V8l-3-3"/></svg>';
+const shortText = (s, max = 300) => { let x = String(s || ''); for (let i = 0; i < 3; i++) x = x.replace(/\s*[(（][^()（）]*[)）]/g, ''); x = x.replace(/\s+([,.;])/g, '$1').replace(/\s{2,}/g, ' ').trim(); const parts = x.split(/(?<=[.!;])\s+/); let out = ''; for (const p of parts) { if ((out + ' ' + p).length > max && out) break; out += (out ? ' ' : '') + p; if (out.length > 140) break; } return out.trim(); };
 const MODE_ICON = { guess: '<path d="M4 7h3l2-3h6l2 3h3v13H4z"/><circle cx="12" cy="13" r="4"/>', race: '<path d="M5 21V4M5 4h12l-2 4 2 4H5"/>', duel: '<path d="M14.5 17.5L3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M9.5 17.5L21 6V3h-3L6.5 14.5M11 19l-6-6M8 16l-4 4"/>' };
 
 /* ================= player profile ================= */
@@ -75,6 +77,7 @@ function buildStyle(base) {
   s.layers.splice(bg + 1, 0, { id: 'sat', type: 'raster', source: 'sat', paint: { 'raster-saturation': .12, 'raster-contrast': .08, 'raster-brightness-max': .96 } });
   let firstLine = s.layers.findIndex(l => l.type === 'line'); if (firstLine < 0) firstLine = s.layers.length;
   s.layers.splice(firstLine, 0, { id: 'hill', type: 'hillshade', source: 'demh', paint: { 'hillshade-exaggeration': .3, 'hillshade-shadow-color': '#3b2a18', 'hillshade-highlight-color': '#fff7e3', 'hillshade-accent-color': '#5b4a33' } });
+  for (const l of s.layers) if (l.type === 'fill-extrusion') { l.paint = { ...l.paint, 'fill-extrusion-color': ['interpolate', ['linear'], ['coalesce', ['get', 'render_height'], 5], 0, '#d9c7a7', 30, '#e8dccb'], 'fill-extrusion-opacity': .72, 'fill-extrusion-vertical-gradient': true }; }
   s.terrain = { source: 'dem', exaggeration: 1.5 };
   s.sky = { 'sky-color': '#5fa8e0', 'sky-horizon-blend': .6, 'horizon-color': '#d8ecf6', 'horizon-fog-blend': .7, 'fog-color': '#e3eef3', 'fog-ground-blend': .35 };
   s.light = { anchor: 'map', color: '#ffffff', intensity: .35, position: [1.2, 210, 35] };
@@ -102,7 +105,7 @@ map.on('load', () => {
   map.addLayer({ id: 'route-casing', type: 'line', source: 'route', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#5a4e44', 'line-width': ['interpolate', ['linear'], ['zoom'], 8, 4, 14, 14], 'line-opacity': .9 } });
   map.addLayer({ id: 'route-line', type: 'line', source: 'route', layout: { 'line-cap': 'round' }, paint: { 'line-color': '#fff6d8', 'line-width': ['interpolate', ['linear'], ['zoom'], 8, 1, 14, 3], 'line-dasharray': [2, 3] } });
   map.addLayer({ id: 'places-dot', type: 'circle', source: 'places', minzoom: 12.3, paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 12.3, 3, 15, 6.5, 18, 10], 'circle-opacity': ['interpolate', ['linear'], ['zoom'], 12.3, 0, 12.8, 1], 'circle-stroke-opacity': ['interpolate', ['linear'], ['zoom'], 12.3, 0, 12.8, 1], 'circle-color': ['get', 'col'], 'circle-stroke-color': ['case', ['==', ['get', 'done'], 1], '#9be06a', '#ffffff'], 'circle-stroke-width': ['case', ['==', ['get', 'done'], 1], 3, 1.5], 'circle-pitch-alignment': 'viewport' } });
-  map.addLayer({ id: 'places-label', type: 'symbol', source: 'places', minzoom: 14.8, layout: { 'text-field': ['get', 'n'], 'text-font': ['Noto Sans Bold'], 'text-size': 12, 'text-offset': [0, 1.1], 'text-anchor': 'top', 'text-max-width': 9, 'text-optional': true }, paint: { 'text-color': '#13232e', 'text-halo-color': '#ffffff', 'text-halo-width': 1.6 } });
+  map.addLayer({ id: 'places-label', type: 'symbol', source: 'places', minzoom: 16.2, layout: { 'text-field': ['get', 'n'], 'text-font': ['Noto Sans Bold'], 'text-size': 11, 'text-offset': [0, 1.1], 'text-anchor': 'top', 'text-max-width': 9, 'text-optional': true }, paint: { 'text-color': '#13232e', 'text-halo-color': '#ffffff', 'text-halo-width': 1.6 } });
   map.on('click', 'places-dot', e => { const f = e.features && e.features[0]; if (f) openCard(f.properties.id); });
   map.on('mouseenter', 'places-dot', () => { map.getCanvas().style.cursor = 'pointer'; });
   map.on('mouseleave', 'places-dot', () => { map.getCanvas().style.cursor = ''; });
@@ -129,8 +132,8 @@ const meEl = document.createElement('div'); meEl.className = 'flatcar me'; meEl.
 const meMk = new maplibregl.Marker({ element: meEl, rotationAlignment: 'map', pitchAlignment: 'map' }).setLngLat([P.lng, P.lat]).addTo(map);
 function drawMe() { meEl.innerHTML = flatCar(P.cc); meMk.setRotation(P.b || 0); }
 function tagMarker(n, c, me) { const el = document.createElement('div'); el.className = 'ctag' + (me ? ' me' : ''); el.style.setProperty('--c', c); el.textContent = n; return new maplibregl.Marker({ element: el, anchor: 'bottom' }); }
-function zoomUI() { const z = map.getZoom(); map.getContainer().classList.toggle('zl', z >= 10.3); if (z >= 12) loadView(); }
-map.on('zoomend', zoomUI); map.on('moveend', () => { if (map.getZoom() >= 12) loadView(); });
+function zoomUI() { const z = map.getZoom(); map.getContainer().classList.toggle('zl', z >= 10.3); map.getContainer().classList.toggle('zs', z < 9.6); if (z >= 12) loadView(); }
+map.on('zoomend', zoomUI); map.on('zoom', () => { const z = map.getZoom(), c = map.getContainer().classList; if ((z < 9.6) !== c.contains('zs')) c.toggle('zs', z < 9.6); }); map.on('moveend', () => { if (map.getZoom() >= 12) loadView(); });
 $('#b3d').onclick = () => { Snd.sfx('click'); const flat = map.getPitch() < 10; map.easeTo({ pitch: flat ? 58 : 0, bearing: flat ? map.getBearing() : 0, duration: 900 }); $('#b3d').classList.toggle('on', flat); };
 $('#bMe').onclick = () => { Snd.sfx('click'); map.flyTo({ center: [P.lng, P.lat], zoom: 14.5, pitch: 60, duration: 1400, essential: true }); };
 map.on('pitchend', () => $('#b3d').classList.toggle('on', map.getPitch() >= 10));
@@ -173,7 +176,7 @@ async function openCard(id) {
   <div class="tagrow"><span class="tag c" style="--c:${c.c}">${esc(lbl(c))}</span>${region ? `<span class="tag">${esc(lbl(region))}</span>` : ''}${st ? `<span class="tag" style="background:#e3f1d3">${esc(t('stamped'))}</span>` : ''}${p.cu ? `<span class="tag">${esc(p.cu)}</span>` : ''}${p.ele ? `<span class="tag">${esc(p.ele)} m</span>` : ''}</div>
   <p id="cTxt" class="note">${esc(here ? t('youreHere') : t('fromCar', { d: km(d) }))}</p>
   ${p.oh ? `<p class="note">${esc(t('openingHours'))}: ${esc(p.oh)}</p>` : ''}
-  <div class="acts">${here ? `<button class="btn hot" id="cIn">${esc(st ? t('checkInAgain') : t('checkIn'))}</button>` : `<button class="btn hot" id="cGo">${esc(t('driveHere'))} · ${cost} ${esc(t('fuel'))}</button>`}<button class="btn ghost" id="cBk">${esc(P.bucket.includes(p.id) ? t('onList') : t('saveList'))}</button></div>
+  <div class="acts">${here ? `<button class="btn hot" id="cIn">${esc(st ? t('checkInAgain') : t('checkIn'))}</button>` : `<button class="btn hot" id="cGo">${esc(t('driveHere'))} <span class="cost">${FUEL}${cost}</span></button>`}<button class="btn ghost" id="cBk">${esc(P.bucket.includes(p.id) ? t('onList') : t('saveList'))}</button></div>
   <div class="src" id="cSrc">${p.cur ? '' : `<a href="https://www.openstreetmap.org/${p.id[1] === 'n' ? 'node' : p.id[1] === 'w' ? 'way' : 'relation'}/${esc(p.id.slice(2))}" target="_blank" rel="noopener">OpenStreetMap</a>`}${p.web ? ` · <a href="${esc(p.web)}" target="_blank" rel="noopener">Website</a>` : ''}</div></div>`;
   $('#cX').onclick = closeCard;
   if ($('#cGo')) $('#cGo').onclick = () => driveTo(p);
@@ -182,7 +185,7 @@ async function openCard(id) {
   const title = p.t || p.wp; if (!title) return;
   const w = await wikiOne(title, lang); if (cardId !== id || !w) return;
   if (w.img) { const img = new Image(); img.className = 'chero'; img.alt = nm(p); img.src = w.img; img.onload = () => { const box = $('#cImg'); if (box && cardId === id) { img.id = 'cImg'; box.replaceWith(img); } }; }
-  if (w.ex) { const tx = $('#cTxt'); if (tx) { tx.className = ''; tx.textContent = w.ex + ' '; const s = document.createElement('span'); s.className = 'note'; s.textContent = here ? t('youreHere') : t('fromCar', { d: km(d) }); tx.appendChild(s); } }
+  if (w.ex) { const tx = $('#cTxt'); if (tx) { tx.className = ''; tx.textContent = shortText(w.ex) + ' '; const s = document.createElement('span'); s.className = 'note'; s.textContent = here ? t('youreHere') : t('fromCar', { d: km(d) }); tx.appendChild(s); } }
   const src = $('#cSrc'); if (src && p.cur) src.innerHTML = `<a href="${esc(w.url)}" target="_blank" rel="noopener">Wikipedia</a>`;
 }
 function closeCard() { if ($('#card').hidden) return; $('#card').hidden = true; cardId = null; Snd.sfx('close'); }
@@ -318,7 +321,7 @@ function reward({ p, s, gain, again, moved, done, bonus, cafe }) {
 }
 function levelUp() {
   return new Promise(res => {
-    $('#rwBox').innerHTML = `<div class="slam" style="--c:#ffc84a;font-family:var(--disp);font-size:64px;color:#13232e">${lvlOf(P.xp)}</div><h2>${esc(t('levelUp'))}</h2><p class="lede">${esc(t('levelNow', { n: lvlOf(P.xp) }))}</p><button class="btn hot wide" id="rwGo">${esc(t('continue'))}</button>`;
+    $('#rwBox').innerHTML = `<div class="slam" style="--c:#ffc84a;font-family:var(--disp);font-weight:var(--dw);font-size:64px;color:#13232e">${lvlOf(P.xp)}</div><h2>${esc(t('levelUp'))}</h2><p class="lede">${esc(t('levelNow', { n: lvlOf(P.xp) }))}</p><button class="btn hot wide" id="rwGo">${esc(t('continue'))}</button>`;
     $('#reward').hidden = false; Snd.sfx('levelup'); setTimeout(() => Snd.sfx('cheer'), 500); confetti(200); vib([60, 40, 120]);
     $('#rwGo').onclick = () => { $('#reward').hidden = true; res(); };
   });
